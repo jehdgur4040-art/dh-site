@@ -14,6 +14,7 @@
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
 .act{font:inherit;font-size:13px;color:var(--ink);background:none;border:1px solid #ffffff44;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
 .act:hover{background:var(--ink);color:var(--bg)}.act.fill{background:var(--ink);color:var(--bg)}.act.fill:hover{background:var(--acc);border-color:var(--acc)}
+.act.soon,.act.soon:hover{background:none;color:var(--soft);border:1px dashed #ffffff33;cursor:default}
 .act[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
 .types td{vertical-align:top}.types small{color:var(--soft);font-size:11px}
 
@@ -95,6 +96,8 @@ const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const won = m => { const e = Math.floor(m / 10000), r = m % 10000; return e ? `${e}억${r ? " " + r.toLocaleString() : ""}` : `${r.toLocaleString()}만`; };
 const short = m => m >= 10000 ? (m / 10000).toFixed(1).replace(/\.0$/, "") + "억" : (m / 1000).toFixed(0) + "천";
 const py = a => Math.round(a / 3.3058);
+// 3D 평면이 준비된 단지만 적어요. 새 단지가 생기면 한 줄 추가하면 버튼이 나와요.
+const TOURS = { "엘드수목토": "tour.html" };
 let D, G = [], sel = null, pins = {};
 
 function group() {
@@ -163,7 +166,7 @@ function render() {
     <p class="sub">${esc(g.umd)} ${esc(g.jibun)}${g.built ? ` · ${g.built}년 준공` : ""} · 거래 ${g.trades.length}건</p>
     <div class="big">${esc(won(t0.price))}${(() => { const same = g.trades.filter(t => Math.round(t.area) === Math.round(t0.area)); const top = Math.max(...same.map(t => t.price)); const prev = same[1]; return (t0.price >= top && same.length > 1 ? '<span class="hi">이 평형 최고가</span>' : "") + (prev ? `<span class="sub" style="font:300 13px 'Noto Sans KR';margin-left:8px">직전 같은 평형 대비 ${t0.price - prev.price >= 0 ? "+" : "−"}${esc(won(Math.abs(t0.price - prev.price)))}</span>` : ""); })()}</div>
     <p class="sub">최근 거래 ${esc(t0.date)} · 전용 ${t0.area.toFixed(1)}㎡(전용 ${py(t0.area)}평) · ${t0.floor}층</p>
-    <div class="acts"><button class="act" id="fav" aria-pressed="${isFav(g.apt)}">${isFav(g.apt) ? "★ 관심 단지" : "☆ 관심 단지"}</button><a class="act" href="tour.html">3D 하우스 투어</a><a class="act fill" id="ask" href="index.html#contact">이 단지 상담</a></div>
+    <div class="acts"><button class="act" id="fav" aria-pressed="${isFav(g.apt)}">${isFav(g.apt) ? "★ 관심 단지" : "☆ 관심 단지"}</button>${TOURS[g.apt] ? `<a class="act" href="${TOURS[g.apt]}">3D 하우스 투어</a>` : `<span class="act soon">3D 준비 중</span>`}<a class="act fill" id="ask" href="index.html#contact">이 단지 상담</a></div>
     <h3>시세 흐름</h3>
     ${trend(g)}
     <h3>평형별 타입</h3>
