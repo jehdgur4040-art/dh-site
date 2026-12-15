@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DH · 도안동 아파트 실거래가</title>
+<meta name="claude:search" content="대전 서구 도안동 아파트 단지를 지도 위에 표시하고, 단지를 누르면 최근 매매 실거래가와 전용면적별 가격, 거래 목록을 보여주는 부동산 지도 페이지입니다. 왼쪽은 지도와 가격 핀, 오른쪽은 단지 정보 패널로 된 부동산 앱 형태입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0c;--land:#111214;--sea:#2a2823;--ink:#f3f0ea;--soft:#a7a39b;--line:#ffffff1f;--road:#1c1d20;--brown:#bfae90;--acc:#bfae90;--panel:#0f0f11}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.act{font:inherit;font-size:13px;color:var(--ink);background:none;border:1px solid #ffffff44;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.act:hover{background:var(--ink);color:var(--bg)}.act.fill{background:var(--ink);color:var(--bg)}.act.fill:hover{background:var(--acc);border-color:var(--acc)}
+.act[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+.types td{vertical-align:top}.types small{color:var(--soft);font-size:11px}
+
+.trend{width:100%;height:170px;display:block;margin-top:6px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--soft)}.lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.hi{font-size:12px;border:1px solid var(--acc);color:var(--acc);padding:1px 7px;margin-left:6px;vertical-align:middle}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;word-break:keep-all;-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:18px clamp(16px,3vw,32px);border-bottom:1px solid var(--line)}
+.logo{font:500 26px/1 "Noto Serif KR",serif;letter-spacing:.06em;color:var(--ink);text-decoration:none}
+header h1{margin:0;font:500 20px/1.2 "Noto Serif KR",serif}
+header p{margin:0;font-size:13px;color:var(--soft)}
+.home{margin-left:auto;color:var(--ink);font-size:14px;text-decoration:none;border:1px solid #ffffff55;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;transition:background .2s,color .2s}
+.home:hover{background:var(--ink);color:var(--bg)}
+.badge{font-size:12px;padding:3px 10px;border:1px solid var(--acc);color:var(--acc)}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:0}
+#map{position:relative;background:var(--land);overflow:hidden;min-height:420px}
+#map svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);border:1px solid #ffffff33;cursor:pointer;font:inherit;background:#0b0b0ce6;color:var(--ink);padding:7px 12px;line-height:1.25;text-align:center;box-shadow:0 6px 18px #0008;white-space:nowrap;transition:background .2s,color .2s}
+.pin::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#0b0b0ce6}
+.pin b{display:block;font-size:12px;font-weight:400;color:var(--soft)}.pin span{font:500 15px "Noto Serif KR",serif}
+.pin.on{background:var(--ink);color:var(--bg)}.pin.on b{color:#555}.pin.on::after{border-top-color:var(--ink)}
+.pin:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.kpin{position:relative;transform:none}
+.mk{position:relative;width:0;height:0}
+.mk .pin{position:absolute;left:0;top:0;transform:translate(-50%,-50%) translate(var(--dx,0px),var(--dy,-36px))}
+.mk .pin::after{display:none}
+.mk .pin:not(.on){background:#0b0b0c}
+.mk .dot{position:absolute;left:-5px;top:-5px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:#0b0b0c;border:2px solid #fff;box-shadow:0 1px 4px #0008}
+.mk .lead{position:absolute;left:0;top:-1px;height:2px;width:0;background:#0b0b0c;transform-origin:0 50%}
+#note{position:absolute;left:12px;bottom:12px;font-size:12px;background:#0b0b0ce6;color:var(--soft);padding:6px 10px;max-width:calc(100% - 24px)}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:28px}
+aside h2{margin:0 0 6px;font:500 28px/1.25 "Noto Serif KR",serif}
+.sub{color:var(--soft);font-size:13px;margin:0 0 18px}
+.big{font:500 40px/1.15 "Noto Serif KR",serif;color:var(--ink)}
+.list{list-style:none;margin:0;padding:0}
+.list button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:16px 0;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.list button:hover strong{color:var(--acc)}
+.list small{display:block;color:var(--soft);font-size:12px}
+.list strong{font-weight:500;white-space:nowrap}
+.back{border:1px solid #ffffff44;background:none;color:inherit;font:inherit;font-size:13px;padding:8px 14px;min-height:44px;cursor:pointer;margin-bottom:20px}
+h3{font:500 17px "Noto Serif KR",serif;margin:32px 0 12px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.bar div{background:linear-gradient(90deg,#bfae9055,#bfae9022);border-left:2px solid var(--acc);padding:5px 10px;font-weight:400;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:10px 4px;border-bottom:1px solid var(--line);font-weight:300}
+th:first-child,td:first-child{text-align:left}th{color:var(--soft);font-weight:400;font-size:12px}
+.src{font-size:12px;color:var(--soft);margin-top:24px}
+.msg{padding:20px;font-size:15px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:55vh auto}aside{border-left:0;border-top:1px solid var(--line)}body{height:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" class="logo">DH</a>
+  <h1>도안동 아파트 실거래가</h1>
+  <p id="region">대전광역시 서구 도안동</p>
+  <span class="badge" id="badge" hidden>샘플 데이터</span>
+  <a href="index.html#apt" class="home">← APT</a>
+</header>
+<main>
+  <div id="map"><div class="msg">지도를 불러오는 중…</div></div>
+  <aside id="panel"></aside>
+</main>
+<script>
+{
+// ===== 지도 키: 둘 중 하나만 넣으면 됩니다 (네이버 우선) =====
+const NAVER_KEY_ID = "yslpr2jj6y";   // 네이버 클라우드 Maps의 Client ID
+const KAKAO_JS_KEY = "";   // 카카오 JavaScript 키
+// ============================================================
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const won = m => { const e = Math.floor(m / 10000), r = m % 10000; return e ? `${e}억${r ? " " + r.toLocaleString() : ""}` : `${r.toLocaleString()}만`; };
+const short = m => m >= 10000 ? (m / 10000).toFixed(1).replace(/\.0$/, "") + "억" : (m / 1000).toFixed(0) + "천";
+const py = a => Math.round(a / 3.3058);
+let D, G = [], sel = null, pins = {};
+
+function group() {
+  const pos = Object.fromEntries((D.complexes || []).map(c => [c.apt + "|" + c.jibun, c]));
+  const m = {};
+  for (const t of D.trades) {
+    const k = t.apt + "|" + t.jibun;
+    (m[k] ||= { k, apt: t.apt, jibun: t.jibun, umd: t.umd, built: t.built, trades: [], lat: pos[k]?.lat, lng: pos[k]?.lng }).trades.push(t);
+  }
+  G = Object.values(m);
+  for (const g of G) g.trades.sort((a, b) => b.date.localeCompare(a.date));
+  G.sort((a, b) => b.trades[0].date.localeCompare(a.trades[0].date));
+}
+
+function pinHTML(g) { return `<b>${esc(g.apt)}</b><span>${esc(short(g.trades[0].price))}</span>`; }
+
+function select(k) {
+  sel = k;
+  for (const [key, el] of Object.entries(pins)) el.classList.toggle("on", key === k);
+  render();
+}
+
+const supPy = a => a < 50 ? Math.round(a / 3.3058 * 1.35) : a < 65 ? 24 : a < 70 ? 27 : a < 82 ? (a < 76 ? 29 : 31) : a < 90 ? 34 : a < 105 ? 40 : a < 125 ? 45 : Math.round(a / 3.3058 * 1.3);
+function types(g) {
+  const m = {}; for (const t of g.trades) (m[Math.round(t.area)] ||= []).push(t);
+  return Object.entries(m).sort((x, y) => x[0] - y[0]).map(([a, ts]) => { const ps = ts.map(t => t.price), fs = ts.map(t => t.floor);
+    return { a, py: supPy(+a), last: ts[0].price, hi: Math.max(...ps), lo: Math.min(...ps), n: ts.length, fl: `${Math.min(...fs)}~${Math.max(...fs)}층 거래` }; });
+}
+const favs = () => { try { return JSON.parse(localStorage.getItem("dh-fav") || "[]"); } catch { return []; } };
+const isFav = n => favs().includes(n);
+const toggleFav = n => { const f = favs(); try { localStorage.setItem("dh-fav", JSON.stringify(f.includes(n) ? f.filter(x => x !== n) : f.concat(n))); } catch {} };
+
+const COLS = ["#f3f0ea", "#bfae90", "#7fa6c9", "#c98f7f", "#9cc49a"];
+function trend(g) {
+  const ts = g.trades.slice().reverse();
+  if (ts.length < 2) return '<p class="sub">거래가 2건 이상이면 흐름을 보여드려요.</p>';
+  const areas = [...new Set(ts.map(t => Math.round(t.area)))].sort((a, b) => a - b);
+  const W = 360, H = 170, P = { l: 44, r: 8, t: 10, b: 22 };
+  const d0 = Date.parse(ts[0].date), d1 = Date.parse(ts[ts.length - 1].date) || d0 + 1;
+  const ps = ts.map(t => t.price), lo = Math.min(...ps) * .97, hi = Math.max(...ps) * 1.03;
+  const X = d => P.l + (Date.parse(d) - d0) / ((d1 - d0) || 1) * (W - P.l - P.r), Y = v => P.t + (1 - (v - lo) / ((hi - lo) || 1)) * (H - P.t - P.b);
+  const ticks = [lo, (lo + hi) / 2, hi].map(v => `<text x="${P.l - 6}" y="${Y(v) + 4}" text-anchor="end" fill="#a7a39b" font-size="10">${(v / 10000).toFixed(1)}억</text><line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ffffff14"/>`).join("");
+  const lines = areas.map((a, k) => { const pts = ts.filter(t => Math.round(t.area) === a); const c = COLS[k % COLS.length];
+    return `<polyline fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="1.2" points="${pts.map(t => `${X(t.date).toFixed(1)},${Y(t.price).toFixed(1)}`).join(" ")}"/>` + pts.map(t => `<circle cx="${X(t.date).toFixed(1)}" cy="${Y(t.price).toFixed(1)}" r="3" fill="${c}"><title>${esc(t.date)} · ${t.area.toFixed(1)}㎡ · ${t.floor}층 · ${esc(won(t.price))}</title></circle>`).join(""); }).join("");
+  const xl = `<text x="${P.l}" y="${H - 4}" fill="#a7a39b" font-size="10">${esc(ts[0].date.slice(2, 7).replace("-", "."))}</text><text x="${W - P.r}" y="${H - 4}" text-anchor="end" fill="#a7a39b" font-size="10">${esc(ts[ts.length - 1].date.slice(2, 7).replace("-", "."))}</text>`;
+  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="거래 가격 흐름">${ticks}${lines}${xl}</svg><div class="lg">${areas.map((a, k) => `<span><i style="background:${COLS[k % COLS.length]}"></i>${a}㎡</span>`).join("")}</div>`;
+}
+
+function render() {
+  const p = $("#panel");
+  const g = G.find(x => x.k === sel);
+  if (!g) {
+    p.innerHTML = `<h2>단지 ${G.length}곳</h2><p class="sub">최근 거래 순 · 지도의 핀이나 아래 목록을 누르세요</p>
+      <ul class="list">${G.map(g => `<li><button data-k="${esc(g.k)}"><span>${esc(g.apt)}<small>최근 ${esc(g.trades[0].date)} · ${g.trades.length}건</small></span><strong>${esc(won(g.trades[0].price))}</strong></button></li>`).join("")}</ul>
+      <p class="src">출처: ${esc(D.source)} · 갱신 ${esc(D.updated)}</p>`;
+    p.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { select(b.dataset.k); focusPin(b.dataset.k); });
+    return;
+  }
+  const t0 = g.trades[0];
+  const byArea = {};
+  for (const t of g.trades) { const a = t.area.toFixed(1); if (!byArea[a]) byArea[a] = t; }
+  const areas = Object.entries(byArea).sort((a, b) => a[0] - b[0]);
+  const max = Math.max(...areas.map(a => a[1].price));
+  p.innerHTML = `<button class="back" id="back">← 전체 단지</button>
+    <h2>${esc(g.apt)}</h2>
+    <p class="sub">${esc(g.umd)} ${esc(g.jibun)}${g.built ? ` · ${g.built}년 준공` : ""} · 거래 ${g.trades.length}건</p>
+    <div class="big">${esc(won(t0.price))}${(() => { const same = g.trades.filter(t => Math.round(t.area) === Math.round(t0.area)); const top = Math.max(...same.map(t => t.price)); const prev = same[1]; return (t0.price >= top && same.length > 1 ? '<span class="hi">이 평형 최고가</span>' : "") + (prev ? `<span class="sub" style="font:300 13px 'Noto Sans KR';margin-left:8px">직전 같은 평형 대비 ${t0.price - prev.price >= 0 ? "+" : "−"}${esc(won(Math.abs(t0.price - prev.price)))}</span>` : ""); })()}</div>
+    <p class="sub">최근 거래 ${esc(t0.date)} · 전용 ${t0.area.toFixed(1)}㎡(전용 ${py(t0.area)}평) · ${t0.floor}층</p>
+    <div class="acts"><button class="act" id="fav" aria-pressed="${isFav(g.apt)}">${isFav(g.apt) ? "★ 관심 단지" : "☆ 관심 단지"}</button><a class="act" href="https://claude.ai/artifact/5DgawvNDwxckE1gNMmqcrt">3D 하우스 투어</a><a class="act fill" id="ask" href="index.html#contact">이 단지 상담</a></div>
+    <h3>시세 흐름</h3>
+    ${trend(g)}
+    <h3>평형별 타입</h3>
+    <table class="types"><thead><tr><th>타입</th><th>최근</th><th>최고 / 최저</th><th>거래</th></tr></thead><tbody>
+    ${types(g).map(r => `<tr><td><b>${r.a}㎡</b><br><small>약 ${r.py}평형 · ${r.fl}</small></td><td>${esc(won(r.last))}</td><td>${esc(won(r.hi))}<br><small>${esc(won(r.lo))}</small></td><td>${r.n}건</td></tr>`).join("")}
+    </tbody></table>
+    <p class="src" style="margin-top:8px">평형은 전용면적으로 추정한 일반적인 공급평형이에요. 실제 공급면적은 단지마다 달라요.</p>
+    <h3>거래 내역</h3>
+    <table><thead><tr><th>계약일</th><th>전용</th><th>층</th><th>가격</th></tr></thead><tbody>
+    ${g.trades.map(t => `<tr><td>${esc(t.date.slice(2))}</td><td>${t.area.toFixed(1)}㎡</td><td>${t.floor}</td><td>${esc(won(t.price))}</td></tr>`).join("")}
+    </tbody></table>
+    <p class="src">출처: ${esc(D.source)} · 해제 거래 제외</p>`;
+  $("#fav").onclick = () => { toggleFav(g.apt); render(); };
+  $("#ask").onclick = () => { try { sessionStorage.setItem("askApt", g.apt); } catch {} };
+  $("#back").onclick = () => select(null);
+  p.scrollTop = 0;
+}
+
+let focusPin = () => {};
+
+// ---- 지도 이름표가 서로 겹치지 않게 자리 잡기 ----
+// items: [{ root, x, y }] (x, y는 지도 화면 속 픽셀 위치). 실제 위치에는 점을 두고, 이름표는 빈 자리로 옮겨 선으로 이어요.
+function spreadLabels(items, W, H) {
+  const GAP = 6, placed = [];
+  const hit = (a, b, m) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + m && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + m;
+  // 선분이 이름표를 지나가는지 (선 위의 점 12개로 확인)
+  const cross = (p, q, r) => { for (let i = 0; i <= 12; i++) { const t = i / 12; if (Math.abs(p.x + (q.x - p.x) * t - r.x) < r.w / 2 + 2 && Math.abs(p.y + (q.y - p.y) * t - r.y) < r.h / 2 + 2) return true; } return false; };
+  for (const it of items) { const el = it.root.querySelector(".pin"); it.el = el; it.w = el.offsetWidth; it.h = el.offsetHeight; }
+  for (const it of [...items].sort((a, b) => a.y - b.y || a.x - b.x)) {
+    let best = null;
+    for (let r = 0; r <= 320; r += 10) {
+      if (best && best.cost < r) break;
+      for (let k = 0; k < 24; k++) {
+        const a = -Math.PI / 2 + k * Math.PI / 12;
+        const dx = Math.cos(a) * (it.w / 2 + 12 + r), dy = Math.sin(a) * (it.h / 2 + 12 + r);
+        const c = { x: it.x + dx, y: it.y + dy, w: it.w, h: it.h };
+        if (placed.some(p => hit(c, p.box, GAP))) continue;
+        let cost = r + (1 + Math.sin(a)) * 6;
+        for (const o of items) if (o !== it && hit(c, { x: o.x, y: o.y, w: 10, h: 10 }, 2)) cost += 60;
+        for (const p of placed) { if (cross(it, c, p.box)) cost += 90; if (cross(p.it, p.box, c)) cost += 90; }
+        if (c.x - c.w / 2 < 4 || c.x + c.w / 2 > W - 4 || c.y - c.h / 2 < 4 || c.y + c.h / 2 > H - 4) cost += 150;
+        if (!best || cost < best.cost) best = { cost, c, dx, dy };
+      }
+    }
+    if (!best) best = { c: { x: it.x, y: it.y - 36, w: it.w, h: it.h }, dx: 0, dy: -36 };
+    placed.push({ it, box: best.c });
+    it.el.style.setProperty("--dx", best.dx.toFixed(1) + "px");
+    it.el.style.setProperty("--dy", best.dy.toFixed(1) + "px");
+    const lead = it.root.querySelector(".lead");
+    lead.style.width = Math.hypot(best.dx, best.dy).toFixed(1) + "px";
+    lead.style.transform = `rotate(${Math.atan2(best.dy, best.dx)}rad)`;
+  }
+}
+
+// ---- 카카오 지도가 없을 때 쓰는 개략 지도 ----
+function drawSketch(why) {
+  const box = $("#map");
+  const pts = G.filter(g => g.lat);
+  const lats = pts.map(g => g.lat), lngs = pts.map(g => g.lng);
+  const [a, b, c, d] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
+  box.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M78 -5 C70 25 92 45 80 70 S70 95 74 110" fill="none" stroke="#17212b" stroke-width="7"/>
+    <path d="M-5 30 H105 M-5 62 H105 M20 -5 V105 M48 -5 V105" stroke="var(--road)" stroke-width="2.4"/>
+    <path d="M-5 30 H105 M-5 62 H105 M20 -5 V105 M48 -5 V105" stroke="var(--line)" stroke-width=".3"/>
+  </svg><div id="note">${esc(why)}</div>`;
+  G.forEach((g, i) => {
+    const cols = box.clientWidth < 600 ? 2 : 4;
+    const x = g.lng ? 12 + (g.lng - c) / ((d - c) || 1) * 66 : (100 / cols) * (i % cols + .5);
+    const y = g.lat ? 18 + (b - g.lat) / ((b - a) || 1) * 66 : 18 + Math.floor(i / cols) * (cols === 2 ? 20 : 18);
+    const el = document.createElement("button");
+    el.className = "pin"; el.innerHTML = pinHTML(g);
+    el.style.left = x + "%"; el.style.top = y + "%";
+    el.onclick = () => select(g.k);
+    box.append(el); pins[g.k] = el;
+  });
+}
+
+// ---- 카카오 지도 ----
+function kakaoMap() {
+  const box = $("#map"); box.innerHTML = "";
+  const map = new kakao.maps.Map(box, { center: new kakao.maps.LatLng(36.31, 127.34), level: 5 });
+  const geo = new kakao.maps.services.Geocoder();
+  const bounds = new kakao.maps.LatLngBounds();
+  let cache = {}; try { cache = JSON.parse(localStorage.getItem("geo") || "{}"); } catch {}
+  let left = G.length;
+  const done = () => { if (--left === 0 && !bounds.isEmpty()) map.setBounds(bounds); try { localStorage.setItem("geo", JSON.stringify(cache)); } catch {} };
+  const place = (g, lat, lng) => {
+    const ll = new kakao.maps.LatLng(lat, lng); bounds.extend(ll); g.ll = ll;
+    const el = document.createElement("button");
+    el.className = "pin kpin"; el.innerHTML = pinHTML(g);
+    el.onclick = () => select(g.k);
+    new kakao.maps.CustomOverlay({ map, position: ll, content: el, yAnchor: 1.15, clickable: true });
+    pins[g.k] = el;
+  };
+  focusPin = k => { const g = G.find(x => x.k === k); if (g?.ll) map.panTo(g.ll); };
+  for (const g of G) {
+    if (g.lat) { place(g, g.lat, g.lng); done(); continue; }
+    const addr = `${D.gu || "대전광역시 서구"} ${g.umd} ${g.jibun}`;
+    if (cache[addr]) { place(g, ...cache[addr]); done(); continue; }
+    geo.addressSearch(addr, (r, st) => {
+      if (st === kakao.maps.services.Status.OK) { cache[addr] = [+r[0].y, +r[0].x]; place(g, +r[0].y, +r[0].x); }
+      done();
+    });
+  }
+}
+
+// ---- 네이버 지도 ----
+function naverMap() {
+  const box = $("#map"); box.innerHTML = "";
+  const N = naver.maps;
+  const map = new N.Map(box, { center: new N.LatLng(36.31, 127.34), zoom: 15 });
+  let bounds = null;
+  let cache = {}; try { cache = JSON.parse(localStorage.getItem("geo") || "{}"); } catch {}
+  let left = G.length, any = false;
+  const marks = []; let laid = "";
+  const layout = () => {
+    const ready = marks.filter(k => k.m.getElement()?.querySelector(".mk"));
+    const W = box.clientWidth, H = box.clientHeight, sig = [map.getZoom(), W, H, ready.length].join();
+    if (!ready.length || sig === laid) return; // 지도를 옮기기만 할 때는 이름표 자리를 그대로 둬요
+    laid = sig;
+    const pr = map.getProjection(), c = pr.fromCoordToOffset(map.getCenter());
+    spreadLabels(ready.map(k => { const o = pr.fromCoordToOffset(k.ll); return { root: k.m.getElement().querySelector(".mk"), x: o.x - c.x + W / 2, y: o.y - c.y + H / 2 }; }), W, H);
+  };
+  N.Event.addListener(map, "idle", layout);
+  N.Event.addListener(map, "size_changed", () => setTimeout(layout, 50));
+  document.fonts?.ready.then(() => { laid = ""; layout(); });
+  const done = () => { if (--left === 0 && any && bounds) { try { map.fitBounds(bounds, { top: 60, right: 60, bottom: 60, left: 60 }); } catch { map.setCenter(bounds.getCenter()); } } try { localStorage.setItem("geo", JSON.stringify(cache)); } catch {} };
+  const place = (g, lat, lng) => {
+    const ll = new N.LatLng(lat, lng); if (bounds) bounds.extend(ll); else bounds = new N.LatLngBounds(ll, ll); any = true; g.ll = ll;
+    const m = new N.Marker({ map, position: ll, icon: { content: `<div class="mk"><i class="lead"></i><i class="dot"></i><button class="pin">${pinHTML(g)}</button></div>`, anchor: new N.Point(0, 0) } });
+    marks.push({ m, ll }); setTimeout(layout, 0);
+    N.Event.addListener(m, "click", () => select(g.k));
+    pins[g.k] = { classList: { toggle: (c, on) => { m.getElement()?.querySelector(".pin")?.classList.toggle(c, on); m.setZIndex(on ? 1000 : 1); } } };
+  };
+  focusPin = k => { const g = G.find(x => x.k === k); if (g?.ll) map.panTo(g.ll); };
+  for (const g of G) {
+    if (g.lat) { place(g, g.lat, g.lng); done(); continue; }
+    const addr = `${D.gu || "대전광역시 서구"} ${g.umd} ${g.jibun}`;
+    if (cache[addr]) { place(g, ...cache[addr]); done(); continue; }
+    if (!N.Service || !N.Service.geocode) { done(); continue; }
+    try {
+      N.Service.geocode({ query: addr }, (st, res) => {
+        const a = st === N.Service.Status.OK && res && res.v2 && res.v2.addresses && res.v2.addresses[0];
+        if (a) { cache[addr] = [+a.y, +a.x]; place(g, +a.y, +a.x); }
+        else console.warn("주소를 못 찾음", addr, st);
+        done();
+      });
+    } catch (e) { console.warn(e); done(); }
+  }
+}
+
+function loadKakao() {
+  if (NAVER_KEY_ID) {
+    const s = document.createElement("script");
+    s.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(NAVER_KEY_ID)}&submodules=geocoder`;
+    s.onload = () => {
+      let started = false;
+      const go = () => { if (started) return; started = true; try { naverMap(); } catch (e) { console.error(e); drawSketch(`네이버 지도를 띄우지 못했어요. (${e && e.message || e})`); } };
+      // 주소 검색(geocoder) 모듈은 본체보다 늦게 준비돼요. 준비된 뒤에 그려요.
+      if (naver.maps.Service && naver.maps.Service.geocode) go();
+      else { naver.maps.onJSContentLoaded = go; setTimeout(go, 4000); }
+    };
+    s.onerror = () => drawSketch("이 화면(미리보기)에서는 네이버 지도를 불러올 수 없어 개략 지도로 보여드려요. 등록한 주소(localhost 또는 사이트 주소)에서 열면 실제 지도가 나와요.");
+    window.navermap_authFailure = () => drawSketch("네이버 지도 인증에 실패했어요. 네이버 클라우드에 이 주소가 웹 서비스 URL로 등록돼 있는지 확인하세요.");
+    return document.head.append(s);
+  }
+  if (!KAKAO_JS_KEY) return drawSketch(G.some(g => g.lat) ? "개략 지도예요. 네이버(또는 카카오) 지도 키를 넣으면 실제 지도로 바뀝니다." : "지도 키를 넣기 전이라 단지를 임시로 나열했어요. 위치는 실제와 달라요.");
+  const s = document.createElement("script");
+  s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(KAKAO_JS_KEY)}&libraries=services&autoload=false`;
+  s.onload = () => kakao.maps.load(kakaoMap);
+  s.onerror = () => drawSketch("카카오 지도를 불러오지 못했어요. 키와 등록한 도메인을 확인하세요.");
+  document.head.append(s);
+}
+
+fetch("data/trades.json").then(r => r.json()).then(j => {
+  D = j;
+  $("#badge").hidden = !D.sample;
+  $("#region").textContent = D.region;
+  group();
+  let pick = null; try { pick = sessionStorage.getItem("pick"); sessionStorage.removeItem("pick"); } catch {}
+  const pg = pick && G.find(g => g.apt === pick);
+  if (pg) sel = pg.k;
+  render(); loadKakao();
+}).catch(() => {
+  $("#map").innerHTML = `<div class="msg">data/trades.json 을 읽지 못했어요. 파일을 더블클릭하지 말고, 안내서의 '내 컴퓨터에서 열기' 방법(python -m http.server)으로 열어주세요.</div>`;
+});
+}
+</script>
+</body>
+</html>
