@@ -39,11 +39,15 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:0}
 .pin:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .kpin{position:relative;transform:none}
 .mk{position:relative;width:0;height:0}
-.mk .pin{position:absolute;left:0;top:0;transform:translate(-50%,-50%) translate(var(--dx,0px),var(--dy,-36px))}
+.mk .pin{position:absolute;left:0;top:0;transform:translate(-50%,-50%) translate(var(--dx,0px),var(--dy,-20px));display:flex;align-items:center;gap:5px;padding:3px 8px;line-height:15px;border:1px solid #ffffffb3;border-radius:99px;background:#fbf9f59e;-webkit-backdrop-filter:blur(3px) saturate(1.2);backdrop-filter:blur(3px) saturate(1.2);color:#17171a;box-shadow:0 1px 5px #0000001f}
 .mk .pin::after{display:none}
-.mk .pin:not(.on){background:#0b0b0c}
-.mk .dot{position:absolute;left:-5px;top:-5px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:#0b0b0c;border:2px solid #fff;box-shadow:0 1px 4px #0008}
-.mk .lead{position:absolute;left:0;top:-1px;height:2px;width:0;background:#0b0b0c;transform-origin:0 50%}
+.mk .pin::before{content:"";position:absolute;inset:-4px}
+.mk .pin b{display:inline;font-size:10.5px;font-weight:400;color:#2b2a28;letter-spacing:-.02em}
+.mk .pin span{font:500 11.5px/15px "Noto Sans KR",sans-serif;letter-spacing:-.02em}
+.mk .pin:hover{background:#fbf9f5e6}
+.mk .pin.on{background:#0b0b0cd9;border-color:#bfae90;color:#f3f0ea}.mk .pin.on b{color:#d9d5cd}
+.mk .dot{position:absolute;left:-3.5px;top:-3.5px;width:7px;height:7px;box-sizing:border-box;border-radius:50%;background:#17171a;border:1.5px solid #fff;box-shadow:0 0 3px #0005}
+.mk .lead{position:absolute;left:0;top:-.5px;height:1px;width:0;background:#17171a80;transform-origin:0 50%}
 #note{position:absolute;left:12px;bottom:12px;font-size:12px;background:#0b0b0ce6;color:var(--soft);padding:6px 10px;max-width:calc(100% - 24px)}
 aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:28px}
 aside h2{margin:0 0 6px;font:500 28px/1.25 "Noto Serif KR",serif}
@@ -183,7 +187,7 @@ let focusPin = () => {};
 // ---- 지도 이름표가 서로 겹치지 않게 자리 잡기 ----
 // items: [{ root, x, y }] (x, y는 지도 화면 속 픽셀 위치). 실제 위치에는 점을 두고, 이름표는 빈 자리로 옮겨 선으로 이어요.
 function spreadLabels(items, W, H) {
-  const GAP = 6, placed = [];
+  const GAP = 4, placed = [];
   const hit = (a, b, m) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + m && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + m;
   // 선분이 이름표를 지나가는지 (선 위의 점 12개로 확인)
   const cross = (p, q, r) => { for (let i = 0; i <= 12; i++) { const t = i / 12; if (Math.abs(p.x + (q.x - p.x) * t - r.x) < r.w / 2 + 2 && Math.abs(p.y + (q.y - p.y) * t - r.y) < r.h / 2 + 2) return true; } return false; };
@@ -194,7 +198,7 @@ function spreadLabels(items, W, H) {
       if (best && best.cost < r) break;
       for (let k = 0; k < 24; k++) {
         const a = -Math.PI / 2 + k * Math.PI / 12;
-        const dx = Math.cos(a) * (it.w / 2 + 12 + r), dy = Math.sin(a) * (it.h / 2 + 12 + r);
+        const dx = Math.cos(a) * (it.w / 2 + 7 + r), dy = Math.sin(a) * (it.h / 2 + 7 + r);
         const c = { x: it.x + dx, y: it.y + dy, w: it.w, h: it.h };
         if (placed.some(p => hit(c, p.box, GAP))) continue;
         let cost = r + (1 + Math.sin(a)) * 6;
@@ -204,12 +208,13 @@ function spreadLabels(items, W, H) {
         if (!best || cost < best.cost) best = { cost, c, dx, dy };
       }
     }
-    if (!best) best = { c: { x: it.x, y: it.y - 36, w: it.w, h: it.h }, dx: 0, dy: -36 };
+    if (!best) best = { c: { x: it.x, y: it.y - 20, w: it.w, h: it.h }, dx: 0, dy: -20 };
     placed.push({ it, box: best.c });
     it.el.style.setProperty("--dx", best.dx.toFixed(1) + "px");
     it.el.style.setProperty("--dy", best.dy.toFixed(1) + "px");
     const lead = it.root.querySelector(".lead");
-    lead.style.width = Math.hypot(best.dx, best.dy).toFixed(1) + "px";
+    const edge = 1 - Math.min(it.w / 2 / (Math.abs(best.dx) || 1e-6), it.h / 2 / (Math.abs(best.dy) || 1e-6), 1);
+    lead.style.width = (Math.hypot(best.dx, best.dy) * edge).toFixed(1) + "px";
     lead.style.transform = `rotate(${Math.atan2(best.dy, best.dx)}rad)`;
   }
 }
