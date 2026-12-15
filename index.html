@@ -269,7 +269,7 @@ footer p{margin:0}
  #burger{display:flex;align-items:center;gap:10px;position:fixed;top:16px;left:16px;z-index:30;font:500 22px/1 "Noto Serif KR",serif;letter-spacing:.06em;color:#fff;background:none;border:0;padding:10px 4px;min-height:44px;cursor:pointer}
  #burger span{font:400 12px "Noto Sans KR",sans-serif;letter-spacing:.2em;color:#ffffffb0}
  .view:not(#v-home),#v-home section,#v-home .band,#v-home .ticker,footer{padding-left:0}
- .dock{display:grid;grid-template-columns:1fr 1fr 1fr 1.2fr;position:fixed;inset:auto 0 0 0;z-index:9}
+ .dock{display:grid;grid-template-columns:repeat(4,1fr) 1.3fr;position:fixed;inset:auto 0 0 0;z-index:9}
  .dock a{display:flex;align-items:center;justify-content:center;min-height:56px;text-decoration:none;background:#141416;font-size:15px;font-weight:400;border-top:1px solid var(--line)}
  .dock a:last-child{background:var(--ivory);color:#0b0b0c}
  body{padding-bottom:56px}
@@ -285,6 +285,7 @@ footer p{margin:0}
   <a class="brand" href="#home">DH</a>
   <nav aria-label="주 메뉴">
     <a data-v="home" href="#home">HOME</a>
+    <a href="apt.html">MAP <small>지도</small></a>
     <a data-v="apt" href="#apt">APT <small>아파트</small></a>
     <a data-v="shop" href="#shop">SHOP <small>상가</small></a>
     <a data-v="house" href="#house">HOUSE <small>다가구</small></a>
@@ -667,7 +668,7 @@ footer p{margin:0}
   </div>
 </footer>
 </main>
-<div class="dock"><a href="#apt">아파트</a><a href="#shop">상가</a><a href="#house">다가구</a><a href="#contact">상담 신청</a></div>
+<div class="dock"><a href="apt.html">지도</a><a href="#apt">아파트</a><a href="#shop">상가</a><a href="#house">다가구</a><a href="#contact">상담 신청</a></div>
 
 <script>
 {
