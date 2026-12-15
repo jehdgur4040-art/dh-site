@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DH 3D 하우스 투어</title>
-<meta name="claude:search" content="아파트 84㎡ 4Bay 한 세대를 실제 크기의 3D로 지어 눈높이에서 걸어 다니며 집을 둘러보는 모델하우스형 투어 페이지. 동별 층·호실표에서 호실을 골라 열고, 방별 투어, 바닥을 눌러 이동, 층 높이에 따른 창밖 풍경, 인테리어 스타일 프리셋과 가구 배치 편집을 지원한다. 잔잔한 배경음악을 켜고 끌 수 있고, 검정과 아이보리의 고급 부동산 사이트 분위기로, 매터포트 같은 3D 집 보기 또는 가상 모델하우스와 비슷하다.">
+<meta name="claude:search" content="대전 도안신도시 수목토 아파트 전용 84㎡ 두 가지 평면(101·108동 코너형, 106·107·113·114·115동 판상형)을 기본형·확장형으로 나눠 실제 크기 3D로 짓고 눈높이에서 걸어 다니며 둘러보는 모델하우스형 투어 페이지. 동·층·호실을 고르면 그 집으로 들어가고, 인테리어 스타일과 가구 배치를 호실마다 바꿔 저장할 수 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -32,6 +32,9 @@ header p{margin:0;font-size:13px;color:var(--soft)}
 .unit{left:18px;top:16px;padding:12px 16px;background:#0b0b0cb8;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line)}
 .unit b{display:block;font:500 24px/1.15 "Noto Serif KR",serif}
 .unit span{font-size:13px;color:var(--soft)}
+.vsw{display:flex;margin-top:10px;border:1px solid #ffffff55}
+.vsw button{flex:1;min-height:40px;padding:0 16px;border:0;background:none;cursor:pointer;font-size:14px;white-space:nowrap}
+.vsw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .tour{left:0;right:0;bottom:78px;display:flex;gap:6px;overflow-x:auto;padding:4px 18px;scrollbar-width:none}
 .tour::-webkit-scrollbar{display:none}
 .tour button{flex:none;min-height:40px;padding:0 16px;border:1px solid #ffffff40;background:#0b0b0ca8;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;font-size:14px;transition:background .2s,color .2s}
@@ -101,7 +104,7 @@ body.full{overflow:hidden}
 <header>
   <a class="logo" href="index.html">DH</a>
   <h1>3D 하우스 투어</h1>
-  <p>대전 도안동 · 84㎡ 4Bay 판상형 샘플</p>
+  <p>대전 도안신도시 수목토 · 전용 84㎡ · 기본형 / 확장형</p>
   <a class="home" href="index.html">← DH 홈</a>
 </header>
 <div class="app">
@@ -109,7 +112,7 @@ body.full{overflow:hidden}
     <div id="load"><div><b>DH</b><span id="loadt">집을 짓는 중이에요…</span></div></div>
     <div id="labs"></div>
     <div id="ring"></div>
-    <div class="ov unit"><b id="ut">101동 1203호</b><span id="us">84A · 전용 84.9㎡ · 12층</span></div>
+    <div class="ov unit"><b id="ut">108동 1203호</b><span id="us">전용 84㎡</span><div class="vsw" id="vsw" role="group" aria-label="평면 종류"><button data-var="basic" aria-pressed="false">기본형</button><button data-var="exp" aria-pressed="true">확장형</button></div></div>
     <div class="ov tools">
       <button id="hq" aria-pressed="true" title="부드러운 그림자 효과">고화질</button>
       <button id="cut" aria-pressed="true" hidden>단면 보기</button>
@@ -135,7 +138,7 @@ body.full{overflow:hidden}
       <select id="dong" aria-label="동"></select>
       <div class="bldw"><div class="bld" id="bld"></div></div>
       <dl class="spec" id="spec"></dl>
-      <p class="note">단지, 동별 층수, 호실과 타입 연결, 치수, 창밖 풍경은 모두 예시예요. 실제 도면을 주시면 그 구조로 바꿔 넣습니다.</p>
+      <p class="note">평면은 수목토 평면도를 보고 방 배치와 비율만 옮겨 다시 그린 것이라 치수는 추정이에요. 101·108동은 코너형, 106·107·113·114·115동은 판상형이에요. 동별 층수, 호실 라인, 창밖 풍경은 아직 예시예요.</p>
     </section>
     <section class="pane" id="p-int" hidden>
       <h2>인테리어 스타일</h2>
@@ -188,52 +191,135 @@ import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
 const $=id=>document.getElementById(id);
-// ================= 평면 데이터 (m, x 서→동, z 북→남, 남향) : 샘플·추정 =================
-// 실제 도면을 받으면 ROOMS · OPEN · VIEWS 와 붙박이(builtins) 위치만 바꾸면 됩니다.
-const W=13.2,D=9.2,CH=2.35,T=0.16,FH=2.9,DH=2.1;
-const ROOMS=[
- {id:'entry',n:'현관',r:[0,0,2.0,2.6],wet:'entry'},
- {id:'bath1',n:'공용욕실',r:[2.0,0,4.4,2.6],wet:'bath'},
- {id:'pantry',n:'팬트리',r:[4.4,0,5.6,2.6]},
- {id:'hall',n:'복도',r:[0,2.6,5.6,4.2]},
- {id:'bed3',n:'침실3',r:[0,4.2,2.8,9.2]},
- {id:'bed2',n:'침실2',r:[2.8,4.2,5.6,9.2]},
- {id:'kit',n:'주방·식당',r:[5.6,0,9.8,4.4]},
- {id:'liv',n:'거실',r:[5.6,4.4,9.8,9.2]},
- {id:'dress',n:'드레스룸',r:[9.8,0,11.4,3.6]},
- {id:'bath2',n:'안방욕실',r:[11.4,0,13.2,3.6],wet:'bath'},
- {id:'mbr',n:'안방',r:[9.8,3.6,13.2,9.2]}
-];
-const OPEN=[
- {o:'h',at:0,a:0.5,b:1.5,t:'entry'},
- {o:'h',at:2.6,a:0.15,b:1.85,t:'glass'},
- {o:'h',at:2.6,a:2.6,b:3.4,t:'door',sw:-1},
- {o:'h',at:2.6,a:4.65,b:5.4,t:'door',sw:-1},
- {o:'h',at:4.2,a:1.8,b:2.6,t:'door',sw:1},
- {o:'h',at:4.2,a:3.0,b:3.8,t:'door',sw:1},
- {o:'v',at:5.6,a:2.6,b:4.2,t:'open'},
- {o:'h',at:4.4,a:5.6,b:9.8,t:'none'},
- {o:'v',at:9.8,a:3.8,b:4.7,t:'door',sw:1},
- {o:'h',at:3.6,a:10.1,b:10.9,t:'door',sw:-1},
- {o:'h',at:3.6,a:11.9,b:12.7,t:'door',sw:-1},
- {o:'h',at:0,a:6.7,b:8.7,t:'win',s:1.1},
- {o:'h',at:D,a:0.3,b:2.5,t:'win',s:0.45},
- {o:'h',at:D,a:3.1,b:5.3,t:'win',s:0.45},
- {o:'h',at:D,a:5.85,b:9.55,t:'win',s:0.02},
- {o:'h',at:D,a:10.2,b:12.8,t:'win',s:0.45}
-];
-const VIEWS=[
- ['liv','거실',[6.95,8.8],[9.4,4.3]],
- ['kit','주방',[9.35,5.6],[6.0,0.6]],
- ['mbr','안방',[10.3,8.75],[12.8,4.6]],
- ['bed2','침실2',[3.25,4.65],[5.2,8.8]],
- ['bed3','침실3',[2.35,4.65],[0.4,8.8]],
- ['entry','현관',[1.0,0.55],[1.0,6]],
- ['hall','복도',[5.25,3.4],[0.4,3.4]],
- ['bath1','공용욕실',[3.75,2.3],[2.1,0.5]],
- ['bath2','안방욕실',[12.3,3.25],[12.3,0.4]],
- ['dress','드레스룸',[10.5,3.25],[10.5,0.3]]
-];
+// ================= 평면 데이터 (m, x 서→동, z 북→남, 남향) =================
+// 수목토 평면도를 보고 구조와 비율만 옮겨 다시 그린 것(치수는 추정). 실제 도면 치수를 받으면 숫자만 바꾸면 됩니다.
+// 방: r=[x0,z0,x1,z1]. 개구부: o h(가로벽 z=at)/v(세로벽 x=at), a~b 구간, t door|entry|glass|open|none|win, sw 문 열리는 쪽, s 창 아래 높이, in 실내 쪽(+1/-1), cur 커튼, walk 드나들 수 있는 창
+// 붙박이(fix): [종류,x,z,바라보는 각도,옵션]  가구(def): [종류,x,z,각도]  투어(views): [id,이름,[서는 곳],[보는 곳]]
+const CH=2.35,T=0.16,FH=2.9,DH=2.1;
+function planL(E){ // 101동·108동 (코너형)
+ const W=9.95,D=14.45,lz=E?14.45:13.0,mz=E?13.2:11.5,artEnd=lz-.12;
+ return {W,D,
+ rooms:[
+  {id:'bed2',n:'침실2',r:[E?2.5:3.9,0,6.3,3.45],ac:1},
+  ...(E?[]:[{id:'balA',n:'발코니',r:[2.5,0,3.9,3.45],wet:'bal'}]),
+  {id:'bed3',n:'침실3',r:[E?0.9:2.0,3.45,4.9,6.4],ac:1},
+  ...(E?[]:[{id:'balB',n:'발코니',r:[0.9,3.45,2.0,6.4],wet:'bal'}]),
+  {id:'hall',n:'복도',r:[4.9,3.45,6.3,9.0]},
+  {id:'entry',n:'현관',r:[6.3,2.8,8.3,4.9],wet:'entry'},
+  {id:'bath1',n:'공용욕실',r:[6.3,4.9,8.0,7.3],wet:'bath'},
+  {id:'bath2',n:'안방욕실',r:[8.0,4.9,9.95,7.3],wet:'bath'},
+  {id:'dress',n:'드레스룸',r:[6.3,7.3,9.95,8.8]},
+  {id:'kit',n:'주방·식당',r:[1.35,6.4,4.9,9.0]},
+  {id:'util',n:'다용도실',r:[0,6.4,1.35,8.0],wet:'bal'},
+  {id:'liv',n:'거실',r:[1.35,9.0,6.3,lz],coffer:1,ac:1},
+  ...(E?[]:[{id:'balL',n:'거실 발코니',r:[1.35,13.0,6.3,14.45],wet:'bal'}]),
+  {id:'mbr',n:'안방',r:[6.3,8.8,9.95,mz],coffer:1,ac:1},
+  ...(E?[]:[{id:'balM',n:'안방 발코니',r:[6.3,11.5,9.95,13.2],wet:'bal'}]),
+  {id:'balW',n:'발코니',r:[0.5,10.5,1.35,12.2],wet:'bal'}],
+ open:[
+  {o:'v',at:8.3,a:3.3,b:4.2,t:'entry'},
+  {o:'v',at:6.3,a:3.55,b:4.8,t:'glass'},
+  {o:'h',at:3.45,a:5.4,b:6.2,t:'door',sw:-1},
+  {o:'v',at:4.9,a:5.5,b:6.3,t:'door',sw:-1},
+  {o:'v',at:4.9,a:6.4,b:9.0,t:'none'},
+  {o:'h',at:9.0,a:1.35,b:6.3,t:'none'},
+  {o:'v',at:6.3,a:6.45,b:7.2,t:'door',sw:1},
+  {o:'h',at:7.3,a:8.6,b:9.4,t:'door',sw:1},
+  {o:'h',at:8.8,a:6.9,b:9.5,t:'open'},
+  {o:'v',at:6.3,a:9.1,b:9.95,t:'door',sw:1},
+  {o:'v',at:1.35,a:6.9,b:7.7,t:'door',sw:-1},
+  {o:'v',at:0,a:6.7,b:7.7,t:'win',s:1.0,in:1},
+  {o:'v',at:1.35,a:10.7,b:12.0,t:'win',s:.02,in:1,walk:1},
+  {o:'v',at:0.5,a:10.7,b:12.0,t:'win',s:.9,in:1},
+  ...(E?[{o:'v',at:2.5,a:.4,b:3.0,t:'win',s:.45,in:1,cur:1},{o:'v',at:.9,a:3.7,b:6.1,t:'win',s:.45,in:1,cur:1},{o:'h',at:14.45,a:1.7,b:6.0,t:'win',s:.02,in:-1,cur:1},{o:'h',at:13.2,a:6.6,b:9.7,t:'win',s:.45,in:-1,cur:1}]
+     :[{o:'v',at:3.9,a:.4,b:3.0,t:'win',s:.02,in:1,cur:1,walk:1},{o:'v',at:2.5,a:.3,b:3.1,t:'win',s:.9,in:1},
+       {o:'v',at:2.0,a:3.7,b:6.1,t:'win',s:.02,in:1,cur:1,walk:1},{o:'v',at:.9,a:3.7,b:6.1,t:'win',s:.9,in:1},
+       {o:'h',at:13.0,a:1.7,b:6.0,t:'win',s:.02,in:-1,cur:1,walk:1},{o:'h',at:14.45,a:1.6,b:6.1,t:'win',s:.9,in:-1},
+       {o:'h',at:11.5,a:6.6,b:9.7,t:'win',s:.02,in:-1,cur:1,walk:1},{o:'h',at:13.2,a:6.5,b:9.8,t:'win',s:.9,in:-1}])],
+ fix:[
+  ['counter',3.125,6.78,0,{L:3.39,sink:-1.0,cook:.8}],['fridge',1.76,8.4,90,{L:1.2}],['island',3.4,8.05,0,{L:2.2}],['pend',3.4,8.05,0,{L:1.5}],
+  ['art',6.3-T/2,(10.05+artEnd)/2,270,{L:artEnd-10.05}],
+  ['tub',7.15,5.36,0,{L:1.5}],['toilet',7.62,6.55,270],['vanity',7.35,7.3-T/2,180],
+  ['shower',8.975,5.9,0,{L:1.95-T}],['toilet',9.57,6.6,270],['vanity',8.0+T/2,6.5,90],
+  ['wardB',7.32,7.68,0,{L:1.85}],['mirror',9.95-T/2,8.05,270,{w:.7,h:1.7}],
+  ['shoe',7.3,3.08,0,{L:1.8}],['mirror',7.6,4.9-T/2,180,{w:.6,h:1.6}],['washer',.5,7.2,90]],
+ def:E?[['sofa',1.95,12.0,90],['tv',6.01,12.0,270],['rug',3.9,12.0,90],['coffee',3.6,12.0,0],['lamp',1.7,10.0,0],['plant',5.95,14.1,0],
+   ['stool',2.7,8.8,180],['stool',3.4,8.8,180],['stool',4.1,8.8,180],
+   ['bedK',8.8,11.1,270],['nstand',9.62,9.95,270],['nstand',9.62,12.25,270],['dresser',6.6,12.5,90],['rug',8.2,11.1,90],
+   ['bedS',5.5,1.1,0],['desk',3.4,.43,0],['ochair',3.4,1.0,180],['plant',2.9,3.0,0],
+   ['bedS',3.9,4.56,0],['ward',2.35,6.02,180],['desk',1.33,4.6,90],['ochair',1.95,4.6,270]]
+  :[['sofa',1.95,11.2,90],['tv',6.01,11.2,270],['rug',3.9,11.2,90],['coffee',3.6,11.2,0],['lamp',1.65,12.65,0],['plant',5.95,12.65,0],
+   ['stool',2.7,8.8,180],['stool',3.4,8.8,180],['stool',4.1,8.8,180],
+   ['bedK',8.8,10.15,270],['dresser',6.6,10.95,90],
+   ['bedS',5.5,1.1,0],['plant',4.2,.4,0],
+   ['bedS',3.9,4.56,0],['ward',2.85,6.02,180]],
+ views:[['liv','거실',E?[1.9,14.0]:[1.9,12.6],[6.0,9.4]],['kit','주방',[5.6,9.7],[1.6,6.8]],['mbr','안방',E?[6.75,12.8]:[6.75,11.1],[9.8,9.1]],
+  ['bed2','침실2',[4.6,3.05],[E?2.8:4.0,.3]],['bed3','침실3',[4.55,6.1],[1.2,3.7]],['entry','현관',[5.6,4.1],[8.3,3.75]],['hall','복도',[5.6,3.8],[5.6,13]],
+  ['bath1','공용욕실',[7.55,5.25],[7.0,7.25]],['bath2','안방욕실',[9.5,7.05],[8.2,5.4]],['dress','드레스룸',[9.5,8.5],[6.5,7.5]]]}}
+function planP(E){ // 106·107·113·114·115동 (판상형)
+ const W=11.95,D=10.67,lz=E?10.67:8.8,bz=E?9.89:8.8;
+ return {W,D,
+ rooms:[
+  {id:'bathM',n:'안방욕실',r:[0,2.0,1.5,4.9],wet:'bath'},
+  {id:'bed3',n:'침실3',r:[1.5,E?1.25:2.0,4.52,4.9],ac:1},
+  ...(E?[{id:'stor',n:'수납',r:[0,1.25,1.5,2.0],wet:'bal'}]:[{id:'balN',n:'발코니',r:[0,1.25,4.52,2.0],wet:'bal'}]),
+  {id:'dress',n:'드레스룸',r:[0,4.9,3.12,6.24]},
+  {id:'hall',n:'복도',r:[3.12,4.9,4.3,6.24]},
+  {id:'mbr',n:'안방',r:[0,6.24,4.3,9.67],coffer:1,ac:1},
+  {id:'balM',n:'안방 발코니',r:[1.09,9.67,4.3,10.67],wet:'bal'},
+  {id:'kit',n:'주방·식당',r:[4.52,2.0,8.74,4.9]},
+  {id:'balK',n:'주방 발코니',r:[4.52,0,6.24,2.0],wet:'bal'},
+  {id:'util',n:'다용도실',r:[6.24,0,8.27,2.0],wet:'bal'},
+  {id:'liv',n:'거실',r:[4.3,4.9,8.74,lz],coffer:1,ac:1},
+  ...(E?[]:[{id:'balL',n:'거실 발코니',r:[4.3,8.8,8.74,10.67],wet:'bal'}]),
+  {id:'entry',n:'현관',r:[8.74,2.56,10.45,4.65],wet:'entry'},
+  {id:'hall2',n:'복도',r:[8.74,4.65,9.67,6.2]},
+  {id:'bath2',n:'공용욕실',r:[9.67,4.65,11.95,6.2],wet:'bath'},
+  {id:'bed2',n:'침실2',r:[8.74,6.2,11.95,bz],ac:1},
+  ...(E?[]:[{id:'bal2',n:'발코니',r:[8.74,8.8,11.95,9.89],wet:'bal'}])],
+ open:[
+  {o:'h',at:2.56,a:9.1,b:10.1,t:'entry'},
+  {o:'h',at:4.65,a:8.82,b:9.6,t:'glass'},
+  {o:'h',at:4.9,a:4.52,b:8.74,t:'none'},
+  {o:'v',at:4.3,a:4.9,b:6.24,t:'none'},
+  {o:'v',at:8.74,a:4.9,b:6.2,t:'none'},
+  {o:'h',at:6.24,a:3.3,b:4.15,t:'door',sw:1},
+  {o:'h',at:6.24,a:.3,b:2.3,t:'open'},
+  {o:'h',at:4.9,a:.35,b:1.15,t:'door',sw:1},
+  {o:'h',at:4.9,a:3.6,b:4.35,t:'door',sw:-1},
+  {o:'h',at:6.2,a:8.82,b:9.6,t:'door',sw:1},
+  {o:'v',at:9.67,a:5.2,b:5.95,t:'door',sw:1},
+  {o:'h',at:2.0,a:4.75,b:5.6,t:'door',sw:-1},
+  {o:'h',at:2.0,a:6.45,b:7.1,t:'door',sw:-1},
+  {o:'h',at:0,a:4.7,b:6.1,t:'win',s:1.0,in:1},{o:'h',at:0,a:6.6,b:7.9,t:'win',s:1.0,in:1},
+  {o:'h',at:9.67,a:1.4,b:4.0,t:'win',s:.02,in:-1,cur:1,walk:1},{o:'h',at:10.67,a:1.3,b:4.1,t:'win',s:.9,in:-1},
+  ...(E?[{o:'h',at:1.25,a:1.8,b:4.2,t:'win',s:.45,in:1,cur:1},{o:'h',at:10.67,a:4.6,b:8.4,t:'win',s:.02,in:-1,cur:1},{o:'h',at:9.89,a:9.0,b:11.7,t:'win',s:.45,in:-1,cur:1}]
+     :[{o:'h',at:2.0,a:1.8,b:4.2,t:'win',s:.02,in:1,cur:1,walk:1},{o:'h',at:1.25,a:.2,b:4.35,t:'win',s:.9,in:1},
+       {o:'h',at:8.8,a:4.6,b:8.4,t:'win',s:.02,in:-1,cur:1,walk:1},{o:'h',at:10.67,a:4.5,b:8.5,t:'win',s:.9,in:-1},
+       {o:'h',at:8.8,a:9.0,b:11.7,t:'win',s:.45,in:-1,cur:1},{o:'h',at:9.89,a:9.0,b:11.7,t:'win',s:.9,in:-1}])],
+ fix:[
+  ['counter',8.36,3.6,270,{L:1.6,sink:.4,cook:-.4}],['fridge',7.91,2.41,0,{L:1.4}],['island',6.85,4.45,0,{L:2.2}],['pend',6.85,4.45,0,{L:1.5}],
+  ['art',8.74-T/2,(6.35+lz-.1)/2,270,{L:lz-.1-6.35}],
+  ['tub',11.49,5.42,270,{L:1.35}],['toilet',10.75,5.03,0],['vanity',10.1,4.65+T/2,0],
+  ['shower',.75,3.0,0,{L:1.5-T}],['toilet',.38,4.3,90],['vanity',T/2,3.6,90],
+  ['wardB',2.31,5.28,0,{L:1.4}],['mirror',3.12-T/2,5.6,270,{w:.6,h:1.6}],
+  ['shoe',10.17,3.6,270,{L:1.9}],['washer',7.6,.45,0]],
+ def:E?[['sofa',4.86,8.2,90],['tv',8.45,8.2,270],['rug',6.5,8.2,90],['coffee',6.3,8.2,0],['lamp',4.62,6.55,0],['plant',8.4,10.3,0],
+   ['stool',6.2,5.15,180],['stool',6.85,5.15,180],['stool',7.5,5.15,180],
+   ['bedK',1.155,7.95,90],['nstand',.33,6.75,90],['nstand',.33,9.15,90],['dresser',4.0,8.9,270],
+   ['bedS',2.6,3.2,90],['desk',4.09,3.5,270],
+   ['bedS',10.85,8.1,270],['ward',10.9,6.58,0],['desk',9.17,8.4,90],['plant',11.6,9.5,0],['plant',5.4,.6,0]]
+  :[['sofa',4.86,7.3,90],['tv',8.45,7.3,270],['rug',6.5,7.3,90],['coffee',6.3,7.3,0],
+   ['stool',6.2,5.15,180],['stool',6.85,5.15,180],['stool',7.5,5.15,180],
+   ['bedK',1.155,7.95,90],['nstand',.33,6.75,90],['nstand',.33,9.15,90],['dresser',4.0,8.9,270],
+   ['bedS',2.6,3.4,90],['desk',4.09,3.5,270],
+   ['bedS',10.85,7.5,270],['ward',10.9,6.58,0],['desk',9.17,7.6,90],['plant',5.4,.6,0]],
+ views:[['liv','거실',E?[4.95,10.35]:[4.95,8.5],[8.5,5.0]],['kit','주방',[5.0,5.6],[8.3,2.4]],['mbr','안방',[4.0,7.3],[.5,8.6]],
+  ['bed2','침실2',[9.2,6.6],[11.7,E?9.6:8.6]],['bed3','침실3',[4.1,4.55],[1.7,E?1.6:2.3]],['entry','현관',[9.15,4.4],[10.2,2.6]],['hall','복도',[3.7,5.2],[3.7,9.0]],
+  ['bath2','공용욕실',[9.95,5.9],[11.6,4.8]],['bathM','안방욕실',[.75,4.6],[.5,2.2]],['dress','드레스룸',[2.8,5.95],[.3,5.0]]]}}
+const TYPES={L:{n:'코너형',fn:planL,sup:'112.56㎡',ex:'84.9㎡'},P:{n:'판상형',fn:planP,sup:'112.57㎡',ex:'84.99㎡'}};
+let PLAN,W,D,ROOMS,OPEN,VIEWS,DEF;
+function usePlan(t,v){PLAN=TYPES[t].fn(v==='exp');({W,D}=PLAN);ROOMS=PLAN.rooms;OPEN=PLAN.open;VIEWS=PLAN.views;DEF=PLAN.def}
 // ================= 스타일 =================
 const FLOORS={oakL:['밝은 오크','wood','#d9c19c'],oak:['내추럴 오크','wood','#b98d5f'],walnut:['월넛','wood','#6e4b33'],greige:['그레이지 포세린','tile','#cfc8bc'],marble:['화이트 대리석','marble','#efede8']};
 const WALLC={'#f3f1ec':'퓨어 화이트','#ece5d8':'크림','#ddd6cb':'그레이지','#c9cdc4':'세이지','#c2ccd4':'포그 블루','#e7d6cc':'로즈 베이지','#3d4350':'차콜 네이비'};
@@ -248,46 +334,38 @@ const CAT={
  sofa:{n:'3인 소파',w:2.6,d:.95},sofa2:{n:'2인 소파',w:1.9,d:.92},arm:{n:'라운지 체어',w:.85,d:.85},coffee:{n:'원형 커피테이블',w:1,d:1},side:{n:'사이드테이블',w:.45,d:.45},
  tv:{n:'TV·거실장',w:2.4,d:.42},rug:{n:'러그',w:2.4,d:1.7},lamp:{n:'플로어 조명',w:.45,d:.45},plant:{n:'화분',w:.55,d:.55},
  bedK:{n:'킹 침대',w:1.8,d:2.15},bedS:{n:'싱글 침대',w:1.15,d:2.05},nstand:{n:'협탁',w:.5,d:.4},ward:{n:'붙박이장',w:1.5,d:.6},dresser:{n:'화장대',w:1,d:.45},
- desk:{n:'책상',w:1.4,d:.7},ochair:{n:'사무 의자',w:.6,d:.6},shelf:{n:'책장',w:1.6,d:.35},dtable:{n:'6인 식탁',w:1.8,d:.9},dchair:{n:'식탁 의자',w:.5,d:.55}
+ desk:{n:'책상',w:1.4,d:.7},ochair:{n:'사무 의자',w:.6,d:.6},shelf:{n:'책장',w:1.6,d:.35},dtable:{n:'6인 식탁',w:1.8,d:.9},dchair:{n:'식탁 의자',w:.5,d:.55},stool:{n:'바 스툴',w:.42,d:.42}
 };
-const DEF=[
- ['sofa',6.16,6.9,90],['tv',9.5,6.9,270],['rug',7.65,6.9,90],['coffee',7.45,6.9,0],['side',5.98,5.27,0],['lamp',5.98,8.72,0],['plant',9.4,8.72,0],
- ['dtable',7.6,3.85,0],['dchair',7.15,3.27,0],['dchair',8.05,3.27,0],['dchair',7.15,4.43,180],['dchair',8.05,4.43,180],
- ['bedK',12.04,6.3,270],['nstand',12.9,4.93,270],['nstand',12.9,7.67,270],['dresser',10.11,8.1,90],['rug',11.1,6.3,90],
- ['bedS',4.49,7.85,270],['ward',4.7,4.58,0],['desk',3.23,6.1,90],['ochair',3.85,6.1,270],
- ['shelf',0.95,4.47,0],['desk',0.43,7.5,90],['ochair',1.05,7.5,270],['arm',2.05,8.45,200],['plant',2.45,8.85,0]
-];
 const FCOL=['#ddd8cf','#c9b79c','#8f867b','#4c4844','#7d8b6a','#3f4a52','#a8895f','#9b5b4a','#2b2b2c','#e9e4da'];
-// ================= 단지 (예시) =================
-const DONG=[['101동',25],['102동',20],['103동',29],['104동',15]],LINES=4;
-const typeOf=l=>l%2?'A':'B';
+// ================= 단지 · 동 (층수와 라인 수는 예시) =================
+const DONG=[['101동',20,'L'],['106동',20,'P'],['107동',20,'P'],['108동',20,'L'],['113동',20,'P'],['114동',20,'P'],['115동',20,'P']],LINES=4;
+const VN={basic:'기본형',exp:'확장형'};
 const area=r=>(r[2]-r[0])*(r[3]-r[1]);
-const TOTAL=ROOMS.reduce((s,x)=>s+area(x.r),0);
+const inArea=()=>ROOMS.filter(x=>x.wet!=='bal').reduce((s,x)=>s+area(x.r),0);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let cur={d:0,ho:1203},type='A';
+let cur={d:3,ho:1203,v:'exp'},type='L';
 const okUnit=(d,ho)=>DONG[d]&&ho%100>=1&&ho%100<=LINES&&Math.floor(ho/100)>=1&&Math.floor(ho/100)<=DONG[d][1];
-{const m=location.hash.match(/^#u(\d{3})-(\d{3,4})$/),l=store.get('dh3d-last');
- if(m&&okUnit(+m[1]-101,+m[2]))cur={d:+m[1]-101,ho:+m[2]};else if(l&&okUnit(l.d,l.ho))cur={d:l.d,ho:l.ho};}
-const ukey=()=>`dh3d-v3-${DONG[cur.d][0]}-${cur.ho}`;
+{const m=location.hash.match(/^#u(\d{3})-(\d{3,4})(?:-([be]))?$/),l=store.get('dh3d-last4'),di=m?DONG.findIndex(x=>x[0]===m[1]+'동'):-1;
+ if(m&&okUnit(di,+m[2]))cur={d:di,ho:+m[2],v:m[3]==='b'?'basic':'exp'};else if(l&&okUnit(l.d,l.ho))cur={d:l.d,ho:l.ho,v:l.v==='basic'?'basic':'exp'};}
+usePlan(DONG[cur.d][2],cur.v);
+const ukey=()=>`dh3d-v4-${DONG[cur.d][0]}-${cur.ho}-${cur.v}`;
 const done=()=>store.get('dh3d-done')||{};
 
 // ---------- 사이드 패널 ----------
-$('dong').innerHTML=DONG.map((d,i)=>`<option value="${i}">${d[0]} · ${d[1]}층</option>`).join('');
+$('dong').innerHTML=DONG.map((d,i)=>`<option value="${i}">${d[0]} · ${TYPES[d[2]].n} · ${d[1]}층(예시)</option>`).join('');
 $('styles').innerHTML=Object.entries(STYLES).map(([k,s])=>`<button class="sty" data-s="${k}" aria-pressed="false"><b>${s.n}</b>${[FLOORS[s.floor][2],s.wall,s.lowCab,s.fab].map(c=>`<i style="background:${c}"></i>`).join('')}</button>`).join('');
-$('roomS').innerHTML=ROOMS.map((r,i)=>`<option value="${i}">${r.n}</option>`).join('');
 $('floorS').innerHTML=Object.entries(FLOORS).map(([k,f])=>`<button class="chip" data-f="${k}" aria-pressed="false"><i style="background:${f[2]}"></i>${f[0]}</button>`).join('');
 $('wallS').innerHTML=Object.entries(WALLC).map(([c,n])=>`<button class="chip" data-w="${c}" aria-pressed="false"><i style="background:${c}"></i>${n}</button>`).join('');
 $('cat').innerHTML=Object.entries(CAT).map(([k,c])=>`<button data-add="${k}">${c.n}<small>${Math.round(c.w*100)}×${Math.round(c.d*100)}cm</small></button>`).join('');
 $('fcol').innerHTML='<button class="chip" data-c="">스타일 기본</button>'+FCOL.map(c=>`<button class="dot" data-c="${c}" aria-label="색 ${c}"><i style="background:${c}"></i></button>`).join('');
-$('tour').innerHTML=VIEWS.map((v,i)=>`<button data-v="${i}" aria-pressed="false">${v[1]}</button>`).join('');
 function drawBld(){const top=DONG[cur.d][1],dn=done(),nm=DONG[cur.d][0];let h='<span></span>';
- for(let l=1;l<=LINES;l++)h+=`<span>${l}호 ${typeOf(l)}</span>`;
+ for(let l=1;l<=LINES;l++)h+=`<span>${l}호</span>`;
  for(let f=top;f>=1;f--){h+=`<span>${f}층</span>`;for(let l=1;l<=LINES;l++){const ho=f*100+l;h+=`<button data-ho="${ho}" aria-pressed="${ho===cur.ho}" class="${dn[nm+'-'+ho]?'dn':''}" aria-label="${nm} ${ho}호">${ho}</button>`}}
  $('bld').innerHTML=h;$('dong').value=cur.d}
-function showInfo(){const f=Math.floor(cur.ho/100),top=DONG[cur.d][1];
- $('ut').textContent=`${DONG[cur.d][0]} ${cur.ho}호`;$('us').textContent=`84${type} · 전용 84.9㎡ · ${f}층 / ${top}층`;
- $('spec').innerHTML=`<dt>타입</dt><dd>84${type}${type==='B'?' (A 좌우 대칭)':''}</dd><dt>전용 / 공급</dt><dd>84.9㎡ / 약 112㎡ (34평형)</dd><dt>구조</dt><dd>방 3 · 욕실 2 · 4Bay · 남향</dd><dt>실내 크기</dt><dd>약 ${W}m × ${D}m, 확장 포함 약 ${Math.round(TOTAL)}㎡<span class="est">추정</span></dd><dt>천장 높이</dt><dd>${CH}m, 거실·안방 우물천장 +15cm</dd><dt>창밖 눈높이</dt><dd>지상 약 ${((f-1)*FH+1.55).toFixed(1)}m<span class="est">추정</span></dd><dt>실거래가</dt><dd style="color:var(--soft)">단지 연결 후 표시</dd>`;}
-drawBld();showInfo();
+function showInfo(){const f=Math.floor(cur.ho/100),top=DONG[cur.d][1],T0=TYPES[type];
+ $('ut').textContent=`${DONG[cur.d][0]} ${cur.ho}호`;$('us').textContent=`84㎡ ${T0.n} ${VN[cur.v]} · ${f}층 / ${top}층`;
+ for(const b of $('vsw').children)b.setAttribute('aria-pressed',b.dataset.var===cur.v);
+ $('spec').innerHTML=`<dt>평면</dt><dd>84㎡ ${T0.n} · ${VN[cur.v]}${cur.v==='exp'?' (발코니 확장)':' (발코니 그대로)'}</dd><dt>같은 평면</dt><dd>${DONG.filter(x=>x[2]===type).map(x=>x[0]).join(' · ')}</dd><dt>전용 / 공급</dt><dd>${T0.ex} / ${T0.sup} (34평형)</dd><dt>구조</dt><dd>방 3 · 욕실 2 · 드레스룸</dd><dt>바깥 치수</dt><dd>약 ${W}m × ${D}m<span class="est">추정</span></dd><dt>실내 면적</dt><dd>발코니 빼고 약 ${Math.round(inArea())}㎡<span class="est">추정</span></dd><dt>천장 높이</dt><dd>${CH}m, 거실·안방 우물천장 +15cm</dd><dt>창밖 눈높이</dt><dd>지상 약 ${((f-1)*FH+1.55).toFixed(1)}m<span class="est">추정</span></dd><dt>실거래가</dt><dd style="color:var(--soft)">단지 연결 후 표시</dd>`;}
 
 // ================= 3D =================
 const stage=$('stage');
@@ -408,7 +486,6 @@ const house=G();scene.add(house);
 let ceilG,lightsG,outside,plinth;
 const minus=(a,b,cuts)=>{const o=[];let c=a;for(const p of cuts.slice().sort((x,y)=>x.a-y.a)){if(p.b<=c||p.a>=b)continue;if(p.a>c)o.push([c,p.a]);c=Math.max(c,p.b)}if(c<b)o.push([c,b]);return o};
 function dispose(o){o.traverse(m=>{if(m.geometry)m.geometry.dispose()})}
-const isExt=(o,at)=>o==='h'?(at===0||at===D):(at===0||at===W);
 function wallBox(p,o,at,a,b,y0,y1,mat,th=T){const L=b-a,h=y1-y0;if(L<=.005||h<=.005)return null;const x=add(p,o==='h'?BX(L,h,th):BX(th,h,L),mat);
  if(o==='h')x.position.set((a+b)/2,y0+h/2,at);else x.position.set(at,y0+h/2,(a+b)/2);return x}
 function paintPlane(p,o,at,side,a,b,y0,y1,mat,r){const L=b-a,h=y1-y0;if(L<=.005||h<=.005)return null;const m=add(p,PL(L,h),r?rep(mat,L/r,h/r):mat,0,y0+h/2,0,false);
@@ -424,7 +501,7 @@ function buildHouse(){
  const lines={};const push=(o,at,a,b)=>{const k=o+at.toFixed(3);(lines[k]=lines[k]||{o,at,iv:[]}).iv.push([a,b])};
  for(const rm of ROOMS){const r=rm.r;push('h',r[1],r[0],r[2]);push('h',r[3],r[0],r[2]);push('v',r[0],r[1],r[3]);push('v',r[2],r[1],r[3])}
  for(const L of Object.values(lines)){const iv=L.iv.sort((p,q)=>p[0]-q[0]);const m=[];for(const v of iv){const t=m[m.length-1];if(t&&v[0]<=t[1]+1e-6)t[1]=Math.max(t[1],v[1]);else m.push([...v])}
-  const mine=OPEN.filter(p=>p.o===L.o&&Math.abs(p.at-L.at)<1e-6);const ex=isExt(L.o,L.at),th=ex?T+.24:T,c=ex?(L.at===0?-.12:.12):0;
+  const mine=OPEN.filter(p=>p.o===L.o&&Math.abs(p.at-L.at)<1e-6);const th=T,c=0;
   for(const [a,b] of m)for(const [x,y] of minus(a,b,mine))wallBox(house,L.o,L.at+c,x===a?x-th/2:x,y===b?y+th/2:y,0,CH+.02,M.wallCore,th);
   for(const p of mine){if(p.t!=='none')wallBox(house,L.o,L.at+c,p.a,p.b,p.t==='win'?2.15:DH,CH+.02,M.wallCore,th);if(p.t==='win'&&p.s>0)wallBox(house,L.o,L.at+c,p.a,p.b,0,p.s,M.wallCore,th)}}
  // 방 안쪽 마감(도배·타일) + 걸레받이
@@ -447,13 +524,13 @@ function door(p){const w=p.b-p.a,g=casing(p,DH),lw=w-.02;const piv=G();piv.posit
  const ent=p.t==='entry';add(piv,RB(lw,DH-.02,.045,.004),ent?std({color:'#2d2e31',roughness:.5,metalness:.3}):M.white,lw/2,(DH-.02)/2,0);
  for(const sd of [1,-1]){add(piv,BX(.14,.018,.018),M.metal,lw-.13,1.0,sd*.05);add(piv,BX(.02,.02,.03),M.metal,lw-.07,1.0,sd*.035)}
  if(!ent)piv.rotation.y=-p.sw*Math.PI/2*.94}
-function windowAt(p){const w=p.b-p.a,g=onWall(p.o,p.at,p.a);house.add(g);const y0=Math.max(p.s,.02),y1=2.15,fd=.08,f=.055,inn=p.at===0?1:-1;
+function windowAt(p){const w=p.b-p.a,g=onWall(p.o,p.at,p.a);house.add(g);const y0=Math.max(p.s,.02),y1=2.15,fd=.08,f=.055,inn=p.in||(p.at===0?1:-1);
  const zc=-inn*.06;
  const fr=(x0,x1,z)=>{const ww=x1-x0,hh=y1-y0;add(g,BX(ww,f,fd),M.frame,x0+ww/2,y0+f/2,z);add(g,BX(ww,f,fd),M.frame,x0+ww/2,y1-f/2,z);add(g,BX(f,hh,fd),M.frame,x0+f/2,y0+hh/2,z);add(g,BX(f,hh,fd),M.frame,x1-f/2,y0+hh/2,z);
   const gl=add(g,PL(ww-2*f,hh-2*f),M.glass,x0+ww/2,y0+hh/2,z,false);gl.userData.glass=1};
  const n=w>2.6?4:2,pw=w/n;for(let i=0;i<n;i++)fr(i*pw-(i>0?.03:0),(i+1)*pw+(i<n-1?.03:0),zc+(i%2?.045:-.045));
  if(p.s>.1)add(g,BX(w+.06,.03,.24),M.top,w/2,p.s+.015,inn*.04);
- if(p.at===D){const cw=Math.min(.7,w*.22);for(const x of [cw/2+.06,w-cw/2-.06])curtain(g,x,cw,-.24);add(g,BX(w+.6,.05,.2),M.ceil,w/2,CH-.025,-.2,false)}}
+ if(p.cur){const cw=Math.min(.7,w*.22);for(const x of [cw/2+.06,w-cw/2-.06])curtain(g,x,cw,inn*.24);add(g,BX(w+.6,.05,.2),M.ceil,w/2,CH-.025,inn*.2,false)}}
 function curtain(g,x,cw,z){const geo=new THREE.PlaneGeometry(cw,CH-.08,48,1);const pos=geo.attributes.position;
  for(let i=0;i<pos.count;i++)pos.setZ(i,Math.sin((pos.getX(i)/cw)*Math.PI*9)*.035);geo.computeVertexNormals();add(g,geo,M.cur,x,(CH-.08)/2+.02,z)}
 function slideDoor(p){const w=p.b-p.a,g=casing(p,DH),pw=w/3+.04;
@@ -461,7 +538,7 @@ function slideDoor(p){const w=p.b-p.a,g=casing(p,DH),pw=w/3+.04;
   add(pg,BX(pw,f,.03),M.black,pw/2,f/2,0);add(pg,BX(pw,f,.03),M.black,pw/2,DH-.03,0);add(pg,BX(f,DH-.02,.03),M.black,f/2,(DH-.02)/2,0);add(pg,BX(f,DH-.02,.03),M.black,pw-f/2,(DH-.02)/2,0);
   const gl=add(pg,PL(pw-2*f,DH-.07),M.tglass,pw/2,(DH-.02)/2,0,false);gl.userData.glass=1}}
 function ceilings(){ceilG=G();house.add(ceilG);lightsG=G();house.add(lightsG);
- ROOMS.forEach(rm=>{const r=rm.r,w=r[2]-r[0],d=r[3]-r[1],cx=(r[0]+r[2])/2,cz=(r[1]+r[3])/2;const coffer=rm.id==='liv'||rm.id==='mbr';
+ ROOMS.forEach(rm=>{const r=rm.r,w=r[2]-r[0],d=r[3]-r[1],cx=(r[0]+r[2])/2,cz=(r[1]+r[3])/2;const coffer=!!rm.coffer;
   const cp=(x,y,z,ww,dd)=>{const c=add(ceilG,PL(ww,dd),M.ceil,x,y,z);c.rotation.x=Math.PI/2;return c};
   if(coffer){const ins=.55,iw=w-2*ins,id=d-2*ins,up=.15;
    cp(cx,CH,r[1]+ins/2,w,ins);cp(cx,CH,r[3]-ins/2,w,ins);cp(r[0]+ins/2,CH,cz,ins,id);cp(r[2]-ins/2,CH,cz,ins,id);cp(cx,CH+up,cz,iw,id);
@@ -471,58 +548,47 @@ function ceilings(){ceilG=G();house.add(ceilG);lightsG=G();house.add(lightsG);
   for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){const x=r[0]+w*(a+.5)/nx,z=r[1]+d*(b+.5)/nz;if(coffer&&x>r[0]+.5&&x<r[2]-.5&&z>r[1]+.5&&z<r[3]-.5)continue;
    add(lightsG,CY(.045,.045,.006,20),M.down,x,CH-.004,z,false);add(lightsG,CY(.06,.06,.004,20),M.white,x,CH-.002,z,false)}
   if(coffer)for(const [x,z] of [[r[0]+.28,r[1]+.28],[r[2]-.28,r[1]+.28],[r[0]+.28,r[3]-.28],[r[2]-.28,r[3]-.28]]){add(lightsG,CY(.045,.045,.006,20),M.down,x,CH-.004,z,false)}
-  if(rm.id!=='pantry'){const big=['liv','kit','mbr'].includes(rm.id);const L=new THREE.PointLight(0xffd3a0,big?4.5:2.6,0,2);L.position.set(cx,CH-.4,cz);lightsG.add(L)}
-  if(['liv','mbr','bed2','bed3'].includes(rm.id)){const ac=G();ac.position.set(cx,CH-.02,rm.id==='liv'?r[1]+.95:cz-.9);ceilG.add(ac);
+  if(rm.wet!=='bal'||w*d>3){const big=['liv','kit','mbr'].includes(rm.id);const L=new THREE.PointLight(0xffd3a0,big?4.5:2.6,0,2);L.position.set(cx,CH-.4,cz);lightsG.add(L)}
+  if(rm.ac){const ac=G();ac.position.set(cx,CH-.02,rm.id==='liv'?r[1]+.95:cz-.9);ceilG.add(ac);
    add(ac,BX(.62,.03,.62),M.white,0,-.005,0,false);for(let k=-2;k<=2;k++)add(ac,BX(.42,.004,.012),M.frame,0,-.021,k*.06,false)}})}
+// 붙박이: 평면 데이터의 fix 목록대로 놓아요. 각 붙박이는 자기 자리 기준(앞쪽 +z, 길이 방향 x)으로 그립니다.
+const led=(p,geo,x,y,z)=>{const m=add(p,geo,M.led,x,y,z,false);m.userData.glass=1;return m};
+const FIX={
+ counter(g,o){const L=o.L,d=.6;add(g,BX(L,.1,d-.1),M.black,0,.05,-.05);add(g,BX(L,.76,d-.02),M.lowCab,0,.48,-.01);
+  const n=Math.max(1,Math.round(L/.6));for(let i=1;i<n;i++)add(g,BX(.004,.7,.005),M.black,-L/2+L*i/n,.48,.283,false);add(g,BX(L,.02,.005),M.black,0,.84,.283,false);
+  add(g,BX(L,.03,d+.04),M.top,0,.875,.02);add(g,BX(L,.5,.012),M.top,0,1.14,-.294,false);
+  if(o.sink!=null){add(g,BX(.75,.004,.42),M.sink,o.sink,.892,.03,false);const fc=G();fc.position.set(o.sink,.89,-.22);g.add(fc);add(fc,CY(.018,.022,.34,16),M.chrome,0,.17,0);const sp=add(fc,CY(.011,.011,.22,12),M.chrome,0,.33,.1);sp.rotation.x=Math.PI/2}
+  if(o.cook!=null){add(g,BX(.6,.006,.52),M.screen,o.cook,.893,.03,false);for(const [dx,dz] of [[-.14,-.1],[.14,-.1],[0,.12]]){const t=add(g,new THREE.TorusGeometry(.085,.003,6,40),M.frame,o.cook+dx,.897,.03+dz,false);t.rotation.x=Math.PI/2}
+   add(g,BX(.7,.12,.45),M.metal,o.cook,1.6,-.07)}
+  const up=(x0,x1)=>{const w=x1-x0;if(w<.2)return;add(g,BX(w,.74,.35),M.cab,x0+w/2,1.85,-.125);const m=Math.max(1,Math.round(w/.5));for(let i=1;i<m;i++)add(g,BX(.003,.72,.004),M.black,x0+w*i/m,1.85,.052,false);led(g,BX(w-.04,.01,.03),x0+w/2,1.475,.02)};
+  if(o.cook!=null){up(-L/2,o.cook-.4);up(o.cook+.4,L/2)}else up(-L/2,L/2)},
+ fridge(g,o){const L=o.L,h=CH-.02;add(g,BX(L,h,.66),M.cab,0,h/2,0);const n=L>1.3?3:2;
+  for(let i=1;i<n;i++){const x=-L/2+L*i/n;add(g,BX(.004,h-.02,.004),M.black,x,h/2,.331,false);add(g,BX(.025,1.0,.025),M.chrome,x-.05,1.15,.35);add(g,BX(.025,1.0,.025),M.chrome,x+.05,1.15,.35)}
+  add(g,BX(L,.004,.004),M.black,0,1.95,.331,false)},
+ island(g,o){const L=o.L,d=.8;add(g,BX(L-.06,.84,d-.1),M.lowCab,0,.43,-.02);add(g,BX(L+.02,.03,d),M.top,0,.885,0);
+  for(const sx of [-1,1])add(g,BX(.03,.885,d),M.top,sx*(L/2-.005),.443,0);add(g,BX(L-.06,.06,.04),M.black,0,.03,d/2-.1);
+  add(g,CY(.12,.1,.08,32),M.ceramic,L*.25,.94,0);for(let i=0;i<3;i++)add(g,new THREE.SphereGeometry(.045,16,12),std({color:['#e2a33a','#d6c25a','#c7552f'][i],roughness:.5}),L*.25-.04+i*.04,.99,(i-1)*.04)},
+ pend(g,o){for(const x of [-o.L/3,0,o.L/3]){add(g,CY(.003,.003,CH-1.62,6),M.black,x,1.62+(CH-1.62)/2,0,false);add(g,CY(.06,.14,.22,32,true),M.metal,x,1.52,0);const c=led(g,new THREE.CircleGeometry(.12,24),x,1.42,0);c.rotation.x=Math.PI/2}},
+ art(g,o,s){const L=o.L,am=std({map:slabMap(s.art),roughness:s.art==='slat'?.6:.12});
+  add(g,PL(L,CH),s.art==='slat'?rep(am,L/1.0,1):rep(am,L/1.6,CH/2.4),0,CH/2,.012,false);
+  for(const sx of [-1,1])add(g,BX(.02,CH,.024),M.metal,sx*L/2,CH/2,.006,false);led(g,BX(L,.012,.03),0,CH-.01,.03)},
+ tub(g,o){const L=o.L;add(g,RB(L,.56,.76,.04),M.ceramic,0,.28,0);add(g,RB(L-.18,.02,.6,.02),std({color:'#e3ecef',roughness:.05}),0,.565,0,false);
+  add(g,BX(.25,.04,.06),M.chrome,0,.75,-.35);add(g,CY(.1,.1,.01,24),M.chrome,-L/2+.35,2.05,-.2,false);add(g,BX(.012,1.4,.012),M.chrome,-L/2+.35,1.4,-.36)},
+ toilet(g){toilet(g,0,0,0)},
+ vanity(g){vanity(g,0,0,0)},
+ shower(g,o){const gl=add(g,PL(o.L,DH),M.tglass,0,DH/2+.02,0,false);gl.userData.glass=1;add(g,BX(o.L,.02,.03),M.chrome,0,DH+.03,0);
+  add(g,CY(.13,.13,.01,24),M.chrome,0,2.15,-.45,false);add(g,BX(.012,.5,.012),M.chrome,0,1.95,-.75)},
+ wardB(g,o){const L=o.L;add(g,BX(L,.03,.58),M.wood,0,1.82,0);add(g,BX(L,.03,.58),M.wood,0,2.1,0);const rod=add(g,CY(.012,.012,L-.1,10),M.chrome,0,1.7,0);rod.rotation.z=Math.PI/2;
+  seed=21;const n=Math.floor((L-.2)/.085);for(let i=0;i<n;i++){const c=['#e9e4da','#3f4a52','#c9b79c','#2b2b2c','#9aa3a8','#f4f3f0'][i%6];add(g,BX(.035,.8+rnd()*.3,.46),std({color:c,roughness:.95,map:weaveTex()}),-L/2+.12+i*.085,1.2,0)}
+  add(g,BX(L,.42,.58),M.cab,0,.21,0);add(g,BX(L,.02,.6),M.top,0,.43,0)},
+ mirror(g,o){add(g,PL(o.w,o.h),M.mirror,0,.35+o.h/2,.012,false);add(g,BX(o.w+.03,o.h+.03,.01),M.black,0,.35+o.h/2,.004,false)},
+ shoe(g,o){const L=o.L,h=CH-.42;add(g,BX(L,h,.4),M.cab,0,.3+h/2,0);led(g,BX(L-.1,.01,.3),0,.29,0);const n=Math.max(2,Math.round(L/.47));
+  for(let i=1;i<n;i++)add(g,BX(.004,h-.02,.004),M.black,-L/2+L*i/n,.3+h/2,.201,false)},
+ washer(g){for(const [y,c] of [[.43,'#f2f2f0'],[1.29,'#e7e7e5']]){add(g,RB(.62,.84,.62,.02),std({color:c,roughness:.4}),0,y,0);const d=add(g,new THREE.CircleGeometry(.2,40),M.screen,0,y-.02,.312,false);add(g,new THREE.TorusGeometry(.2,.02,10,40),M.chrome,0,y-.02,.312)}}
+};
 function builtins(){const B=G();house.add(B);const s=M.s;
- // 주방 하부장 (북쪽 벽)
- const kx0=5.6+T/2,kx1=9.8-T/2,kz=T/2+.12,fw=.66;
- const lowEnd=kx1-fw;{const w=lowEnd-kx0;add(B,BX(w,.1,.5),M.black,kx0+w/2,.05,kz+.25);add(B,BX(w,.76,.58),M.lowCab,kx0+w/2,.48,kz+.29);
-  const n=Math.round(w/.6);for(let i=0;i<n;i++)add(B,BX(.004,.7,.005),M.black,kx0+w*i/n,.48,kz+.582,false);add(B,BX(w,.02,.005),M.black,kx0+w/2,.84,kz+.582,false);
-  add(B,BX(w,.03,.64),M.top,kx0+w/2,.875,kz+.3);add(B,BX(w,.22,.012),M.top,kx0+w/2,1.0,kz+.006,false)}
- add(B,BX(.75,.004,.42),M.sink,7.7,.892,kz+.32,false);
- {const fct=G();fct.position.set(7.7,.89,kz+.07);B.add(fct);add(fct,CY(.018,.022,.34,16),M.chrome,0,.17,0);const sp=add(fct,CY(.011,.011,.22,12),M.chrome,0,.33,.1);sp.rotation.x=Math.PI/2}
- add(B,BX(.6,.006,.52),M.screen,6.3,.893,kz+.32,false);for(const [dx,dz] of [[-.14,-.1],[.14,-.1],[0,.12]]){const t=add(B,new THREE.TorusGeometry(.085,.003,6,40),M.frame,6.3+dx,.897,kz+.32+dz,false);t.rotation.x=Math.PI/2}
- const upper=(x0,x1)=>{const w=x1-x0;add(B,BX(w,.74,.35),M.cab,x0+w/2,1.48+.37,kz+.175);const n=Math.max(1,Math.round(w/.5));for(let i=1;i<n;i++)add(B,BX(.003,.72,.004),M.black,x0+w*i/n,1.85,kz+.352,false);add(lightsG,BX(w-.04,.01,.03),M.led,x0+w/2,1.475,kz+.3,false)};
- upper(kx0,6.62);upper(8.78,lowEnd);
- // 냉장고장 (천장까지)
- const fx=kx1-fw/2;add(B,BX(fw,CH-.02,2.05),M.cab,fx,(CH-.02)/2,kz-.05+1.025);
- for(const [z0,z1] of [[kz-.05,kz+.9],[kz+.92,kz+2.0]]){add(B,BX(.004,CH-.04,.004),M.black,fx-fw/2-.001,(CH-.02)/2,z1+.005,false);add(B,BX(.03,1.1,.02),M.chrome,fx-fw/2-.03,1.15,z1-.08)}
- // 아일랜드
- {const isl=G();isl.position.set(7.4,0,2.1);B.add(isl);add(isl,BX(2.3,.84,.82),M.lowCab,0,.43,0);add(isl,BX(2.42,.03,.92),M.top,0,.885,0);
-  add(isl,BX(.03,.885,.92),M.top,-1.195,.443,0);add(isl,BX(.03,.885,.92),M.top,1.195,.443,0);add(isl,BX(2.3,.06,.04),M.black,0,.03,.39)
-  add(isl,CY(.12,.1,.08,32),M.ceramic,.6,.94,0);for(let i=0;i<3;i++)add(isl,new THREE.SphereGeometry(.045,16,12),std({color:['#e2a33a','#d6c25a','#c7552f'][i],roughness:.5}),.56+i*.04,.99,(i-1)*.04)}
- // 펜던트 조명
- for(const x of [7.0,7.6,8.2]){add(B,CY(.003,.003,CH-1.62,6),M.black,x,1.62+(CH-1.62)/2,3.85,false);add(B,CY(.06,.14,.22,32,true),M.metal,x,1.52,3.85);const c=add(lightsG,new THREE.CircleGeometry(.12,24),M.led,x,1.42,3.85,false);c.rotation.x=Math.PI/2}
- // 아트월
- {const az0=4.75,az1=D-T/2-.03,ax=9.8-T/2-.003;const am=std({map:slabMap(s.art),roughness:s.art==='slat'?.6:.12});
-  const a=add(B,PL(az1-az0,CH),s.art==='slat'?rep(am,(az1-az0)/1.0,1):rep(am,(az1-az0)/1.6,CH/2.4),ax-.012,CH/2,(az0+az1)/2,false);a.rotation.y=-Math.PI/2;
-  add(B,BX(.024,CH,.02),M.metal,ax-.006,CH/2,az0,false);add(lightsG,BX(.03,.012,az1-az0),M.led,ax-.03,CH-.01,(az0+az1)/2,false)}
- // 공용욕실
- {const b1=G();B.add(b1);const x0=2.0+T/2;
-  add(b1,RB(1.7,.56,.76,.04),M.ceramic,x0+.85,.28,T/2+.38);add(b1,RB(1.52,.02,.6,.02),std({color:'#e3ecef',roughness:.05}),x0+.85,.565,T/2+.38,false);
-  add(b1,BX(.25,.04,.06),M.chrome,x0+.85,.75,T/2+.03);add(b1,CY(.1,.1,.01,24),M.chrome,x0+.4,2.05,T/2+.25,false);
-  toilet(b1,4.4-T/2-.3,1.85,-Math.PI/2);vanity(b1,x0,1.55,Math.PI/2);add(b1,BX(.012,1.9,.85),M.tglass,x0+1.75,.95,T/2+.42,false).userData.glass=1}
- // 안방욕실
- {const b2=G();B.add(b2);const gl=add(b2,PL(1.8-T,DH),M.tglass,12.3,DH/2+.02,1.1,false);gl.userData.glass=1;add(b2,BX(1.8-T,.02,.03),M.chrome,12.3,DH+.03,1.1);
-  add(b2,CY(.13,.13,.01,24),M.chrome,12.3,2.15,.5,false);add(b2,BX(.012,.5,.012),M.chrome,12.3,1.9,T/2+.03);
-  toilet(b2,13.2-T/2-.3,2.1,-Math.PI/2);vanity(b2,11.4+T/2,2.45,Math.PI/2)}
- // 현관 신발장 + 거울
- {const sx=T/2+.2;add(B,BX(.4,CH-.42,2.35),M.cab,sx,.3+(CH-.42)/2,1.3);add(lightsG,BX(.3,.01,2.2),M.led,sx,.29,1.3,false);
-  for(let i=1;i<5;i++)add(B,BX(.004,CH-.44,.004),M.black,sx+.201,.3+(CH-.42)/2,.125+i*.47,false);
-  const mr=add(B,PL(.7,1.7),M.mirror,2.0-T/2-.01,1.12,1.35,false);mr.rotation.y=-Math.PI/2;add(B,BX(.4,.04,1.0),M.wood,2.0-T/2-.2,.45,1.35)}
- // 드레스룸
- {const dr=G();B.add(dr);const z=T/2+.3;add(dr,BX(1.6-T,.03,.58),M.wood,10.6,1.82,z);add(dr,BX(1.6-T,.03,.58),M.wood,10.6,2.1,z);
-  const rod=add(dr,CY(.012,.012,1.42,10),M.chrome,10.6,1.7,z);rod.rotation.z=Math.PI/2;
-  seed=21;for(let i=0;i<17;i++){const c=['#e9e4da','#3f4a52','#c9b79c','#2b2b2c','#9aa3a8','#f4f3f0'][i%6];add(dr,BX(.035,.8+rnd()*.3,.46),std({color:c,roughness:.95,map:weaveTex()}),9.97+i*.08,1.2,z)}
-  add(dr,BX(.55,.9,1.4),M.cab,11.4-T/2-.275,.45,2.4);add(dr,BX(.56,.02,1.42),M.top,11.4-T/2-.275,.91,2.4)}
- // 팬트리
- {seed=4;for(let k=0;k<5;k++){add(B,BX(1.0,.025,.45),M.wood,5.0,.4+k*.42,T/2+.25);for(let j=0;j<4;j++)if(rnd()<.8)add(B,BX(.18,.22+rnd()*.1,.3),std({color:['#e9e4da','#c9b79c','#8a6f5a','#f4f3f0'][j],roughness:.9}),4.7+j*.2,.53+k*.42,T/2+.25)}}
- // 벽 액자
- {const art=G();art.position.set(5.6+T/2+.02,1.55,6.9);art.rotation.y=Math.PI/2;B.add(art);add(art,BX(1.2,.8,.03),M.black,0,0,0);
-  const ac=document.createElement('canvas');ac.width=512;ac.height=340;const g=ac.getContext('2d');g.fillStyle='#ece6da';g.fillRect(0,0,512,340);g.fillStyle=s.acc;g.beginPath();g.arc(190,180,95,0,7);g.fill();g.fillStyle=s.wood;g.fillRect(270,90,140,170);g.strokeStyle='#2b2b2c';g.lineWidth=3;g.beginPath();g.moveTo(60,280);g.bezierCurveTo(200,200,300,320,460,230);g.stroke();
-  const t=new THREE.CanvasTexture(ac);t.colorSpace=THREE.SRGBColorSpace;add(art,PL(1.1,.72),std({map:t,roughness:.8}),0,0,.016,false)}
-}
+ for(const [k,x,z,a,o] of PLAN.fix){const g=G();g.position.set(x,0,z);g.rotation.y=(a||0)*Math.PI/180;B.add(g);FIX[k](g,o||{},s)}
+ B.traverse(o=>{if(o.isMesh&&o.castShadow===undefined)o.castShadow=true})}
 function toilet(p,x,z,ry){const g=G();g.position.set(x,0,z);g.rotation.y=ry;p.add(g);add(g,RB(.36,.38,.5,.08),M.ceramic,0,.19,.02);add(g,RB(.38,.05,.52,.02),M.ceramic,0,.405,.03);add(g,RB(.38,.32,.16,.04),M.ceramic,0,.55,-.24)}
 function vanity(p,x,z,ry){const g=G();g.position.set(x,0,z);g.rotation.y=ry;p.add(g);
  add(g,BX(.85,.4,.48),M.lowCab,0,.62,.24);add(g,BX(.88,.02,.5),M.top,0,.83,.25);add(g,RB(.5,.12,.36,.04),M.ceramic,0,.9,.25);add(g,CY(.012,.012,.2,12),M.chrome,0,.95,.06);
@@ -536,7 +602,7 @@ function outsideWorld(){if(outside){scene.remove(outside);dispose(outside)}outsi
  flat(7000,7000,gm,W/2,0,0);flat(4000,18,road,W/2,.05,70);flat(5000,90,river,W/2,.08,340);
  const fac=facadeTex();seed=42+cur.d*7;
  const mk=(x,z,w,d,fls)=>{const h=fls*FH;const t=fac.clone();t.needsUpdate=true;t.repeat.set(w/11,h/11);add(outside,BX(w,h,d),std({map:t,roughness:.9}),x,h/2,z,false)};
- mk(W/2-48,-6,30,14,DONG[(cur.d+1)%4][1]);mk(W/2+52,-14,30,14,DONG[(cur.d+2)%4][1]);mk(W/2-8,-80,32,14,DONG[(cur.d+3)%4][1]);
+ const N=DONG.length;mk(W/2-48,-6,30,14,DONG[(cur.d+1)%N][1]);mk(W/2+52,-14,30,14,DONG[(cur.d+2)%N][1]);mk(W/2-8,-80,32,14,DONG[(cur.d+3)%N][1]);
  for(let i=0;i<70;i++){const a=rnd()*Math.PI*2,r=160+rnd()*700;const x=W/2+Math.cos(a)*r,z=Math.sin(a)*r;if(z>230&&z<470)continue;mk(x,z,22+rnd()*18,12+rnd()*6,12+Math.floor(rnd()*22))}
  const tms=['#5f7a4f','#6b8558','#526d47','#77905f'].map(c=>std({color:c,roughness:1})),trk=std({color:'#5a4a3c',roughness:1}),sph=new THREE.SphereGeometry(1,12,9),tr=CY(.18,.25,1,6);
  for(let i=0;i<220;i++){const x=W/2+(rnd()-.5)*360,z=22+rnd()*190;if(Math.abs(z-70)<12)continue;const h=3+rnd()*3,t=add(outside,tr,trk,x,h*.35,z,false);t.scale.y=h*.7;
@@ -578,6 +644,7 @@ function build(k,it){const g=G(),m=itemMats(it),wd=m.case||M.wood,cs=m.case||M.l
   seed=55;for(let i=0;i<5;i++){const y=.02+i*.49;add(g,BX(w-.06,.025,d),wd,0,y,0);if(i<4){let x=-w/2+.06;while(x<w/2-.25){const bw=.025+rnd()*.03,bh=.24+rnd()*.12;if(rnd()<.85)add(g,BX(bw,bh,.22),M.book[Math.floor(rnd()*7)],x+bw/2,y+.0125+bh/2,.02);x+=bw+.003;if(rnd()<.05)x+=.2}}}}
  else if(k==='dtable'){add(g,RB(1.8,.04,.9,.01),wd,0,.735,0);for(const sx of [-1,1])for(const sz of [-1,1])add(g,BX(.05,.715,.05),M.metal,sx*.82,.357,sz*.37);
   add(g,CY(.12,.08,.1,32),M.ceramic,0,.8,0);for(let i=0;i<5;i++)add(g,new THREE.IcosahedronGeometry(.05,1),M.leaf,(i-2)*.03,.88+i%2*.03,(i%3-1)*.03)}
+ else if(k==='stool'){add(g,CY(.2,.2,.02,32),M.metal,0,.01,0);add(g,CY(.022,.022,.64,12),M.chrome,0,.33,0);add(g,new THREE.TorusGeometry(.16,.008,8,40),M.metal,0,.3,0).rotation.x=Math.PI/2;add(g,RB(.38,.06,.38,.03),m.fab,0,.68,0)}
  else if(k==='dchair'){legs(.44,.44,.45,M.metal,.03,.012);add(g,RB(.46,.06,.46,.02),m.fab,0,.47,0);const b=add(g,RB(.44,.38,.05,.02),m.fab,0,.72,-.21);b.rotation.x=-.08}
  g.traverse(o=>{if(o.isMesh){o.castShadow=k!=='rug';o.receiveShadow=true}});return g}
 
@@ -601,7 +668,7 @@ function markSel(){if(selBox){scene.remove(selBox);selBox.geometry.dispose();sel
  for(const id of ['rl','rot','rr','dup','del'])$(id).disabled=!s;$('fcolw').hidden=!s;$('undo').disabled=!undo.length;dirty=3}
 function commit(rebuild){save();if(rebuild)buildHouse();else drawItems();syncInt()}
 const selIt=()=>state.items.find(i=>i.id===sel);
-function addItem(k){push();const it={id:nid++,k,x:7.6,z:6.9,a:0};state.items.push(it);sel=it.id;if(mode!=='edit')setMode('edit');commit()}
+function addItem(k){push();const lv=(ROOMS.find(r=>r.id==='liv')||ROOMS[0]).r;const it={id:nid++,k,x:+((lv[0]+lv[2])/2).toFixed(2),z:+((lv[1]+lv[3])/2).toFixed(2),a:0};state.items.push(it);sel=it.id;if(mode!=='edit')setMode('edit');commit()}
 function turn(d){const s=selIt();if(!s)return;push();s.a=((s.a+d)%360+360)%360;commit()}
 function dupSel(){const s=selIt();if(!s)return;push();const n={...s,id:nid++,x:s.x+.4,z:s.z+.4};state.items.push(n);sel=n.id;commit()}
 function delSel(){if(!sel)return;push();state.items=state.items.filter(i=>i.id!==sel);sel=null;commit()}
@@ -633,14 +700,14 @@ $('clear').onclick=()=>{push();state.items=[];sel=null;commit()};
 // ================= 보기 방식 =================
 let mode='walk',dirty=3,cut=true;
 const walk={yaw:0,pitch:-.05,pos:new THREE.Vector3(),tw:null};
-const toW=x=>type==='B'?W-x:x;
+const toW=x=>x;
 function applyMode(){const e=mode==='edit';
  if(ceilG)ceilG.visible=!e;if(outside)outside.visible=!e;if(plinth)plinth.visible=e;
  scene.background=e?EDITBG:SKY;scene.fog=e?null:new THREE.Fog(0xdfe6ea,500,3600);
  renderer.clippingPlanes=e&&cut?[new THREE.Plane(new THREE.Vector3(0,-1,0),1.3)]:[];
  $('labs').style.display=e?'':'none';$('tour').style.display=e?'none':'';$('cut').hidden=!e;dirty=3}
 function setMode(m){mode=m;$('m-walk').setAttribute('aria-pressed',m==='walk');$('m-edit').setAttribute('aria-pressed',m==='edit');orbit.enabled=m==='edit';
- if(m==='edit'){cam.fov=38;cam.position.set(W/2+(type==='B'?-4:4),23,D+12);orbit.target.set(W/2,0,D/2);orbit.update()}
+ if(m==='edit'){cam.fov=38;cam.position.set(W/2+4,23,D+12);orbit.target.set(W/2,0,D/2);orbit.update()}
  else{cam.fov=coarse?75:70;sel=null;markSel();applyWalk()}
  cam.updateProjectionMatrix();applyMode();shadowDirty();hintText();$('ring').style.display='none'}
 function hintText(){$('hint').textContent=mode==='walk'?'드래그로 둘러보고, 바닥을 누르면 그 자리로 걸어가요. 키보드 W A S D, 휠로 확대.':tab==='int'?'바닥이나 벽을 눌러 꾸밀 방을 고르세요. 드래그로 회전, 휠로 확대.':'가구를 눌러 고르고 끌어서 옮기세요. 빈 곳을 드래그하면 회전해요.'}
@@ -655,9 +722,9 @@ let hq=!coarse&&store.get('dh3d-hq')!==false;
 $('hq').setAttribute('aria-pressed',hq);$('hq').onclick=e=>{hq=!hq;store.set('dh3d-hq',hq);e.currentTarget.setAttribute('aria-pressed',hq);dirty=3};
 function applyWalk(){cam.position.copy(walk.pos);cam.rotation.set(walk.pitch,walk.yaw,0,'YXZ');dirty=2}
 const yawTo=(px,pz,tx,tz)=>Math.atan2(-(tx-px),-(tz-pz));
-function canStand(wx,wz){const x=type==='B'?W-wx:wx,z=wz,m=.26;
+function canStand(wx,wz){const x=wx,z=wz,m=.26;
  for(const rm of ROOMS){const r=rm.r;if(x>r[0]+m&&x<r[2]-m&&z>r[1]+m&&z<r[3]-m)return true}
- for(const p of OPEN){if(!['door','glass','open','none'].includes(p.t))continue;const lo=p.a+.08,hi=p.b-.08;
+ for(const p of OPEN){if(!['door','glass','open','none'].includes(p.t)&&!p.walk)continue;const lo=p.a+.08,hi=p.b-.08;
   if(p.o==='h'&&x>lo&&x<hi&&Math.abs(z-p.at)<.55)return true;if(p.o==='v'&&z>lo&&z<hi&&Math.abs(x-p.at)<.55)return true}
  return false}
 function tweenTo(x,z,yaw,pitch,dur=900){const f={x:walk.pos.x,z:walk.pos.z,yaw:walk.yaw,pitch:walk.pitch};let dy=(yaw??f.yaw)-f.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
@@ -708,15 +775,19 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 
 // ================= 호실 이동 =================
-function openUnit(first){type=typeOf(cur.ho%100);store.set('dh3d-last',cur);
- try{history.replaceState(null,'',`#u${101+cur.d}-${cur.ho}`)}catch(e){}
- house.scale.x=type==='B'?-1:1;house.position.x=type==='B'?W:0;house.updateMatrixWorld(true);
- drawBld();showInfo();loadUnit();buildHouse();syncInt();
+function openUnit(first){type=DONG[cur.d][2];usePlan(type,cur.v);store.set('dh3d-last4',cur);
+ try{history.replaceState(null,'',`#u${DONG[cur.d][0].slice(0,3)}-${cur.ho}-${cur.v==='basic'?'b':'e'}`)}catch(e){}
+ sun.position.set(W/2+7,15,D+11);sun.target.position.set(W/2,0,D/2);sun.target.updateMatrixWorld();
+ drawBld();showInfo();loadUnit();
+ $('roomS').innerHTML=ROOMS.map((r,i)=>`<option value="${i}">${r.n}</option>`).join('');curRoom=Math.max(0,ROOMS.findIndex(r=>r.id==='liv'));
+ $('tour').innerHTML=VIEWS.map((v,i)=>`<button data-v="${i}" aria-pressed="false">${v[1]}</button>`).join('');
+ PK=null;buildHouse();syncInt();
  $('labs').innerHTML=ROOMS.map((rm,i)=>`<div class="lab" id="lb${i}">${rm.n}<br>${area(rm.r).toFixed(1)}㎡</div>`).join('');
  if(mode==='walk')goView(0,true);else setMode('edit');
  const b=$('bld').querySelector('[aria-pressed=true]');if(b&&!first)b.scrollIntoView({block:'nearest'})}
 $('dong').onchange=e=>{cur.d=+e.target.value;const top=DONG[cur.d][1];if(Math.floor(cur.ho/100)>top)cur.ho=top*100+cur.ho%100;openUnit()};
 $('bld').onclick=e=>{const b=e.target.closest('[data-ho]');if(!b)return;cur.ho=+b.dataset.ho;openUnit()};
+$('vsw').onclick=e=>{const b=e.target.closest('[data-var]');if(!b||b.dataset.var===cur.v)return;cur.v=b.dataset.var;openUnit()};
 
 
 // ================= 배경음악 (페이지가 직접 연주하는 잔잔한 라운지 음악, 외부 음원 없음) =================
@@ -775,7 +846,7 @@ orbit.addEventListener('change',()=>dirty=2);
 size();makeComposer();openUnit(true);setMode('walk');goView(0,true);
 if(!window.__noLoop)requestAnimationFrame(loop);
 setTimeout(()=>{const l=$('load');l.style.opacity=0;setTimeout(()=>l.remove(),700)},300);
-window.__dh={walk,applyWalk,goView,setMode,setTab,openUnit:(d,ho)=>{cur={d,ho};openUnit()},setStyle:s=>{state.style=s;commit(true)},hq:v=>{hq=v},draw:()=>{frame(performance.now());draw()}};
+window.__dh={walk,applyWalk,goView,setMode,setTab,openUnit:(d,ho,v)=>{cur={d,ho,v:v||cur.v};openUnit()},setStyle:s=>{state.style=s;commit(true)},hq:v=>{hq=v},draw:()=>{frame(performance.now());draw()}};
 }
 </script>
 <script>setTimeout(()=>{if(!window.__dh){const t=document.getElementById('loadt');if(t)t.textContent='3D 엔진을 불러오지 못했어요. 새로고침 해 주세요.'}},20000)</script>
