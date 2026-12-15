@@ -159,7 +159,7 @@ function render() {
     <p class="sub">${esc(g.umd)} ${esc(g.jibun)}${g.built ? ` · ${g.built}년 준공` : ""} · 거래 ${g.trades.length}건</p>
     <div class="big">${esc(won(t0.price))}${(() => { const same = g.trades.filter(t => Math.round(t.area) === Math.round(t0.area)); const top = Math.max(...same.map(t => t.price)); const prev = same[1]; return (t0.price >= top && same.length > 1 ? '<span class="hi">이 평형 최고가</span>' : "") + (prev ? `<span class="sub" style="font:300 13px 'Noto Sans KR';margin-left:8px">직전 같은 평형 대비 ${t0.price - prev.price >= 0 ? "+" : "−"}${esc(won(Math.abs(t0.price - prev.price)))}</span>` : ""); })()}</div>
     <p class="sub">최근 거래 ${esc(t0.date)} · 전용 ${t0.area.toFixed(1)}㎡(전용 ${py(t0.area)}평) · ${t0.floor}층</p>
-    <div class="acts"><button class="act" id="fav" aria-pressed="${isFav(g.apt)}">${isFav(g.apt) ? "★ 관심 단지" : "☆ 관심 단지"}</button><a class="act" href="https://claude.ai/artifact/5DgawvNDwxckE1gNMmqcrt">3D 하우스 투어</a><a class="act fill" id="ask" href="index.html#contact">이 단지 상담</a></div>
+    <div class="acts"><button class="act" id="fav" aria-pressed="${isFav(g.apt)}">${isFav(g.apt) ? "★ 관심 단지" : "☆ 관심 단지"}</button><a class="act" href="tour.html">3D 하우스 투어</a><a class="act fill" id="ask" href="index.html#contact">이 단지 상담</a></div>
     <h3>시세 흐름</h3>
     ${trend(g)}
     <h3>평형별 타입</h3>
