@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DH · 카카오톡 알림 연결</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f4ee;--ink:#1c1b19;--soft:#5f5a52;--line:#1c1b191f;--acc:#8a7046}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.7 "Noto Sans KR",sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px}
+main{width:100%;max-width:520px;background:#fff;box-shadow:0 20px 60px #1c1b1914;padding:44px 36px}
+.mark{font:500 13px "Noto Serif KR",serif;letter-spacing:.3em;color:var(--acc)}
+h1{font:300 28px/1.35 "Noto Serif KR",serif;margin:10px 0 8px}
+p{color:var(--soft);margin:0 0 22px}
+label{display:block;font-size:13px;color:var(--soft);margin-bottom:6px}
+input{width:100%;font:400 15px "Noto Sans KR",sans-serif;padding:13px 14px;border:1px solid var(--line);background:#fbf9f5;color:var(--ink);outline:none}
+input:focus{border-color:var(--acc)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:14px;border:0;font:500 15px "Noto Sans KR",sans-serif;cursor:pointer;text-decoration:none}
+.kakao{background:#fee500;color:#191600}
+.dark{background:var(--ink);color:#fff}
+.line{background:none;border:1px solid var(--ink);color:var(--ink)}
+.code{font:500 15px/1.5 ui-monospace,Menlo,monospace;word-break:break-all;background:#fbf9f5;border:1px dashed var(--acc);padding:16px;margin:4px 0 0}
+ol{color:var(--soft);padding-left:20px;margin:22px 0 0;font-size:14px}
+.ok{color:#2f6b3a;font-size:13px;min-height:20px;margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="mark">DH · ALERT</div>
+
+  <section id="step1">
+    <h1>카카오톡 알림 연결</h1>
+    <p>카카오 디벨로퍼스에서 만든 앱의 <b>REST API 키</b>를 넣고 카카오로 로그인하세요. 키는 이 화면에서만 쓰이고 어디에도 저장되지 않아요.</p>
+    <label for="key">REST API 키</label>
+    <input id="key" autocomplete="off" spellcheck="false" placeholder="예: 3a1b2c...">
+    <button class="btn kakao" id="go">카카오로 로그인</button>
+  </section>
+
+  <section id="step2" hidden>
+    <h1>연결 코드가 나왔어요</h1>
+    <p>아래 코드를 복사해서 GitHub의 <b>실거래 알림 봇</b> 실행 화면에 붙여 넣으세요. <b>10분 안에</b>, 한 번만 쓸 수 있어요.</p>
+    <div class="code" id="code"></div>
+    <button class="btn dark" id="copy">코드 복사</button>
+    <div class="ok" id="ok" aria-live="polite"></div>
+    <a class="btn line" href="https://github.com/jehdgur4040-art/dh-site/actions/workflows/trade-alert.yml" target="_blank" rel="noopener">GitHub 실행 화면 열기</a>
+    <ol>
+      <li>오른쪽 <b>Run workflow</b> 를 눌러요.</li>
+      <li>mode 를 <b>kakao-login</b> 으로 고르고, code 칸에 붙여 넣어요.</li>
+      <li>초록 <b>Run workflow</b> 를 누르면 1분 안에 카카오톡이 와요.</li>
+    </ol>
+  </section>
+
+  <section id="err" hidden>
+    <h1>로그인이 취소됐어요</h1>
+    <p id="errmsg"></p>
+    <a class="btn dark" href="kakao.html">처음부터 다시</a>
+  </section>
+</main>
+<script>
+const q = new URLSearchParams(location.search);
+const redirect = location.origin + location.pathname;
+const $ = id => document.getElementById(id);
+if (q.get("code")) {
+  $("step1").hidden = true; $("step2").hidden = false;
+  $("code").textContent = q.get("code");
+  history.replaceState(null, "", redirect);
+} else if (q.get("error")) {
+  $("step1").hidden = true; $("err").hidden = false;
+  $("errmsg").textContent = q.get("error_description") || q.get("error");
+}
+$("go").onclick = () => {
+  const key = $("key").value.trim();
+  if (!key) { $("key").focus(); return; }
+  location.href = "https://kauth.kakao.com/oauth/authorize?" + new URLSearchParams({
+    client_id: key, redirect_uri: redirect, response_type: "code", scope: "talk_message"
+  });
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("code").textContent); $("ok").textContent = "복사했어요."; }
+  catch { getSelection().selectAllChildren($("code")); $("ok").textContent = "코드를 길게 눌러 복사해 주세요."; }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+name: 실거래 알림 봇
+
+on:
+  schedule:
+    - cron: "30 23 * * *"   # 매일 오전 8:30 (한국 시간)
+    - cron: "30 9 * * *"    # 매일 오후 6:30 (한국 시간)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "run = 실거래 확인 / test = 카카오톡 시험 메시지 / kakao-login = 처음 카카오 연결"
+        default: run
+        type: choice
+        options: [run, test, kakao-login]
+      code:
+        description: "kakao-login 때만: kakao.html 에서 받은 코드"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trade-alert
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
+      KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
+      KAKAO_REFRESH_TOKEN: ${{ secrets.KAKAO_REFRESH_TOKEN }}
+      KAKAO_NEW_REFRESH_FILE: /tmp/kakao_refresh
+      MODE: ${{ github.event.inputs.mode || 'run' }}
+      LOGIN_CODE: ${{ github.event.inputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 새 거래 확인하고 카카오톡 보내기
+        run: |
+          echo "::add-mask::$LOGIN_CODE"
+          case "$MODE" in
+            test)        python bot/watch.py --test ;;
+            kakao-login) python bot/watch.py --kakao-login "$LOGIN_CODE" ;;
+            *)           python bot/watch.py ;;
+          esac
+      - name: 카카오 로그인 기간 연장 저장
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          f="$KAKAO_NEW_REFRESH_FILE"
+          [ -s "$f" ] || exit 0
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::GH_PAT 비밀값이 없어 새 카카오 토큰을 저장하지 못했어요. 사용법 3단계를 확인해 주세요."
+            exit 1
+          fi
+          gh secret set KAKAO_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" < "$f"
+          rm -f "$f"
+          echo "카카오 토큰을 새로 저장했어요."
+      - name: 기억한 거래와 사이트 데이터 저장
+        if: env.MODE == 'run'
+        run: |
+          git config user.name "dh-alert-bot"
+          git config user.email "dh-alert-bot@users.noreply.github.com"
+          git add bot/seen.json data/trades.json
+          git diff --cached --quiet || git commit -m "실거래 알림: 새 거래 확인 $(TZ=Asia/Seoul date '+%m/%d %H:%M')"
+          git push
