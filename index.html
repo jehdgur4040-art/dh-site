@@ -365,6 +365,14 @@ footer .brand,footer b{color:#f3f0ea}
  .dock a{background:#fff;color:var(--ink);border-top:1px solid var(--line);font-weight:500}
  .dock a:last-child{background:var(--ink);color:#fff}
 }
+/* 등기부 위험 체크 바로가기 */
+.deedcard{display:flex;align-items:center;gap:24px;margin-top:40px;padding:28px 32px;background:#1c1b19;color:#f3f0ea;text-decoration:none;box-shadow:var(--shadow);transition:background .25s}
+.deedcard:hover{background:#2a2824}
+.deedcard span{flex:1}
+.deedcard small{display:block;color:var(--gold);font-size:12px;letter-spacing:.12em;font-weight:500}
+.deedcard b{display:block;font:500 clamp(18px,2vw,23px)/1.45 "Noto Serif KR",serif;margin:6px 0 4px}
+.deedcard em{font-style:normal;font-size:13.5px;color:#cfc9bd}
+.deedcard i{font-style:normal;font-size:26px;color:var(--gold)}
 .wcard{display:grid;gap:8px;margin-top:20px;padding:28px 32px;background:#fff;border:1px solid #1c1b1912;box-shadow:var(--shadow);text-decoration:none;color:var(--ink);transition:transform .25s,box-shadow .25s}
 .wcard:hover{transform:translateY(-2px);box-shadow:0 1px 2px #1c1b190d,0 20px 50px -14px #1c1b1933}
 .wcard .eyebrow{margin:0;font-size:11px;letter-spacing:.22em;color:var(--stone)}
@@ -386,6 +394,7 @@ footer .brand,footer b{color:#f3f0ea}
     <a data-v="house" href="#house">HOUSE <small>다가구</small></a>
     <a data-v="about" href="#about">ABOUT</a>
     <a data-v="tools" href="#tools">TOOLS</a>
+    <a href="deed.html">CHECK <small>등기부</small></a>
     <a data-v="contact" href="#contact">CONTACT</a>
   </nav>
   <p class="foot">대전 서구 도안동<br>개업 준비 중</p>
@@ -685,6 +694,10 @@ footer .brand,footer b{color:#f3f0ea}
   </header>
   <section>
     <div class="w">
+      <a class="deedcard" href="deed.html">
+        <span><small>NEW · 등기부 위험 체크</small><b>등기부 PDF를 올리면 근저당·가압류·압류·신탁을 쉬운 말로 짚어드려요</b><em>전세 보증금 위험도, 계약서 특약, 공인중개사 시험 포인트까지 · 파일은 기기 밖으로 나가지 않아요</em></span>
+        <i aria-hidden="true">→</i>
+      </a>
       <div class="tools">
         <form class="tool" id="feeF">
           <h3>중개보수</h3>
@@ -720,7 +733,7 @@ footer .brand,footer b{color:#f3f0ea}
       <ol class="flow">
         <li><b>시세·매물 확인</b><span>실거래가와 호가를 비교하고, 같은 평형의 최근 거래를 봐요.</span></li>
         <li><b>임장</b><span>낮과 밤, 평일과 주말에 직접 가서 아래 체크리스트로 확인해요.</span></li>
-        <li><b>등기부등본 확인</b><span>소유자와 근저당·압류 같은 권리관계를 계약 전에 꼭 확인해요.</span></li>
+        <li><b>등기부등본 확인</b><span>소유자와 근저당·압류 같은 권리관계를 계약 전에 꼭 확인해요. <a href="deed.html">등기부 위험 체크 →</a></span></li>
         <li><b>계약</b><span>보통 계약금 10%. 특약에 잔금일, 하자, 대출 조건을 적어둬요.</span></li>
         <li><b>실거래 신고</b><span>계약일로부터 30일 이내. 보통 중개사가 신고해요.</span></li>
         <li><b>잔금 · 등기 · 취득세</b><span>잔금일에 소유권 이전등기, 취득세는 잔금일로부터 60일 이내 신고·납부.</span></li>
