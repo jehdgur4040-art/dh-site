@@ -373,6 +373,12 @@ footer .brand,footer b{color:#f3f0ea}
 .deedcard b{display:block;font:500 clamp(18px,2vw,23px)/1.45 "Noto Serif KR",serif;margin:6px 0 4px}
 .deedcard em{font-style:normal;font-size:13.5px;color:#cfc9bd}
 .deedcard i{font-style:normal;font-size:26px;color:var(--gold)}
+.wcard{display:grid;gap:8px;margin-top:20px;padding:28px 32px;background:#fff;border:1px solid #1c1b1912;box-shadow:var(--shadow);text-decoration:none;color:var(--ink);transition:transform .25s,box-shadow .25s}
+.wcard:hover{transform:translateY(-2px);box-shadow:0 1px 2px #1c1b190d,0 20px 50px -14px #1c1b1933}
+.wcard .eyebrow{margin:0;font-size:11px;letter-spacing:.22em;color:var(--stone)}
+.wcard b{font:500 24px/1.3 "Noto Serif KR",serif}
+.wcard span:not(.eyebrow){color:var(--soft);font-size:14px;max-width:680px}
+.wcard em{font-style:normal;color:var(--stone);font-size:14px;margin-top:4px}
 </style>
 </head>
 <body data-view="home">
@@ -716,6 +722,12 @@ footer .brand,footer b{color:#f3f0ea}
           <div class="out"><b id="lnO">-</b><small id="lnS"></small></div>
         </form>
       </div>
+      <a class="wcard" href="writer.html">
+        <span class="eyebrow">NEW · LISTING WRITER</span>
+        <b>매물 글 작성기</b>
+        <span>면적, 층, 특징만 넣으면 포털 광고 문구, 블로그 글, 인스타 문구를 한 번에. 표시·광고 필수 항목과 과장 표현도 바로 점검해요.</span>
+        <em>작성기 열기 →</em>
+      </a>
       <h3 style="margin-top:110px">집 살 때 순서</h3>
       <p class="hint">처음 집을 사는 분들이 가장 많이 묻는 흐름이에요. 기한은 법으로 정해진 것이라 놓치면 과태료가 생길 수 있어요.</p>
       <ol class="flow">
