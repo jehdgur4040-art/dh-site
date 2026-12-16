@@ -701,9 +701,9 @@ footer .brand,footer b{color:#f3f0ea}
       <div class="tools">
         <form class="tool" id="feeF">
           <h3>중개보수</h3>
-          <label>거래 종류<select id="feeK"><option value="sale">매매·교환</option><option value="rent">전세·월세</option></select></label>
-          <label>거래금액 (만원)<input id="feeP" inputmode="numeric" value="50000"></label>
-          <label id="feeML" hidden>월세 (만원)<input id="feeM" inputmode="numeric" value="0"></label>
+          <label>거래 종류<select id="feeK"><option value="sale">매매·교환</option><option value="jeonse">전세</option><option value="wolse">월세</option></select></label>
+          <label><span id="feePT">매매가 (만원)</span><input id="feeP" inputmode="numeric" value="50000"></label>
+          <label id="feeML" hidden>월세 (만원)<input id="feeM" inputmode="numeric" value="100"></label>
           <div class="out"><b id="feeO">-</b><small id="feeS"></small></div>
         </form>
         <form class="tool" id="taxF">
@@ -924,13 +924,16 @@ const num = el => +String($(el).value).replace(/[^0-9.]/g, "") || 0;
 const wonF = m => { m = Math.round(m); const e = Math.floor(m / 10000), r = m % 10000; return e ? `${e}억${r ? " " + r.toLocaleString() + "만" : ""}원` : `${r.toLocaleString()}만원`; };
 const krw = w => Math.round(w).toLocaleString() + "원";
 function fee() {
-  const k = $("#feeK").value; $("#feeML").hidden = k !== "rent";
-  let p = num("#feeP"); const m = num("#feeM");
-  if (k === "rent" && m > 0) { p = p + m * 100; if (p < 5000) p = num("#feeP") + m * 70; }
+  const kk = $("#feeK").value, w = kk === "wolse", k = kk === "sale" ? "sale" : "rent";
+  $("#feeML").hidden = !w; $("#feePT").textContent = kk === "sale" ? "매매가 (만원)" : kk === "jeonse" ? "전세 보증금 (만원)" : "보증금 (만원)";
+  if (fee.last && fee.last !== kk) { $("#feeP").value = kk === "sale" ? 50000 : kk === "jeonse" ? 30000 : 1000; } fee.last = kk;
+  // 월세 환산: 보증금 + 월세×100, 그 값이 5천만원 미만이면 보증금 + 월세×70
+  const dep = num("#feeP"), m = w ? num("#feeM") : 0;
+  let p = dep; if (w) { p = dep + m * 100; if (p < 5000) p = dep + m * 70; }
   const T = k === "sale" ? [[5000, .006, 25], [20000, .005, 80], [90000, .004], [120000, .005], [150000, .006], [Infinity, .007]] : [[5000, .005, 20], [10000, .004, 30], [60000, .003], [120000, .004], [150000, .005], [Infinity, .006]];
   const b = T.find(r => p < r[0]); let f = p * b[1]; if (b[2]) f = Math.min(f, b[2]);
   $("#feeO").textContent = `최대 ${krw(f * 10000)}`;
-  $("#feeS").textContent = `${k === "rent" && m > 0 ? `환산 거래금액 ${wonF(p)} · ` : ""}상한요율 ${(b[1] * 100).toFixed(1)}%${b[2] ? ` · 한도 ${b[2]}만원` : ""} · 부가세 별도`;
+  $("#feeS").textContent = `${w ? `환산 거래금액 ${wonF(p)} (보증금 ${wonF(dep)} + 월세 ${m.toLocaleString()}만×${p - dep === m * 100 ? 100 : 70}) · ` : ""}상한요율 ${(b[1] * 100).toFixed(1)}%${b[2] ? ` · 한도 ${b[2]}만원` : ""} · 부가세 별도`;
 }
 function tax() {
   const p = num("#taxP"), big = $("#taxA").value === "l";
