@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DH · 등기부 위험 체크</title>
+<meta name="claude:search" content="등기사항전부증명서(등기부등본) PDF를 올리면 갑구·을구를 읽어 근저당, 가압류, 압류, 가처분, 경매, 가등기, 신탁, 임차권등기 같은 위험 권리를 쉬운 말로 짚어주고, 전세 보증금 위험도와 계약서 특약, 공인중개사 시험 포인트를 함께 보여주는 참고용 도구입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;500;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f4ee;--ink:#1c1b19;--soft:#5f5a52;--line:#1c1b191f;--card:#fff;--stone:#8a7046;--gold:#c9b48a;--red:#a8322a;--redbg:#f8e9e6;--amber:#9a6a12;--amberbg:#f8f0dc;--green:#2f6b4a;--greenbg:#e5f0e8;--blue:#3c5a78;--bluebg:#e7edf3;--shadow:0 1px 2px #1c1b190d,0 12px 40px -12px #1c1b1926}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+#result,#upSec{scroll-margin-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.8 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:16px clamp(16px,3vw,40px);border-bottom:1px solid var(--line);background:#fffffff0;backdrop-filter:blur(10px)}
+.logo{font:500 26px/1 "Noto Serif KR",serif;letter-spacing:.06em;text-decoration:none}
+header.top h1{margin:0;font:500 18px/1.2 "Noto Serif KR",serif}
+header.top .home{margin-left:auto;font-size:14px;text-decoration:none;border:1px solid #1c1b1955;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;transition:background .2s,color .2s}
+header.top .home:hover{background:var(--ink);color:#fff}
+.w{width:min(1120px,100% - 2*clamp(18px,4vw,48px));margin:0 auto}
+.intro{padding:clamp(56px,9vw,110px) 0 clamp(36px,5vw,56px);background:linear-gradient(180deg,#fff 0,#f7f4ee 100%);border-bottom:1px solid var(--line)}
+.eyebrow{margin:0 0 14px;color:var(--stone);font-size:12px;font-weight:500;letter-spacing:.16em}
+h2.title{margin:0;font:500 clamp(30px,4.6vw,52px)/1.28 "Noto Serif KR",serif;letter-spacing:-.015em}
+.lead{max-width:640px;color:#3d3a35;font-size:clamp(15px,1.5vw,17px);margin:20px 0 0}
+.priv{display:inline-flex;gap:8px;align-items:center;margin-top:22px;font-size:13px;color:var(--green);background:var(--greenbg);padding:6px 12px}
+.priv::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+section{padding:clamp(40px,6vw,72px) 0}
+h3{font:500 clamp(22px,2.4vw,28px)/1.35 "Noto Serif KR",serif;margin:0 0 10px;letter-spacing:-.01em}
+h4{font:500 17px/1.45 "Noto Serif KR",serif;margin:0 0 6px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 20px}
+.card{background:var(--card);box-shadow:var(--shadow);border:1px solid #1c1b1910}
+/* 올리기 */
+.up{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
+.drop{position:relative;display:grid;place-items:center;text-align:center;min-height:260px;padding:32px;border:1.5px dashed #8a704688;background:#fffdf9;cursor:pointer;transition:background .2s,border-color .2s}
+.drop:hover,.drop.over{background:#fbf5ea;border-color:var(--stone)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop b{display:block;font:500 21px/1.4 "Noto Serif KR",serif;margin:14px 0 4px}
+.drop small{color:var(--soft);font-size:13px}
+.ico{width:54px;height:66px;margin:0 auto;border:1.5px solid var(--stone);position:relative;background:#fff}
+.ico::before{content:"";position:absolute;right:-1.5px;top:-1.5px;width:16px;height:16px;background:var(--bg);border-left:1.5px solid var(--stone);border-bottom:1.5px solid var(--stone)}
+.ico::after{content:"PDF";position:absolute;left:0;right:0;bottom:12px;font:500 11px/1 "Noto Sans KR";letter-spacing:.1em;color:var(--stone)}
+.side{padding:26px;display:flex;flex-direction:column;gap:14px}
+.side p{margin:0;font-size:14px;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border:1px solid #1c1b1955;background:none;cursor:pointer;text-decoration:none;font-size:14px;transition:background .2s,color .2s,border-color .2s}
+.btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.fill{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.fill:hover{background:var(--stone);border-color:var(--stone)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+textarea{width:100%;min-height:200px;border:1px solid var(--line);background:#fff;padding:14px;font-size:13px;line-height:1.6;resize:vertical}
+#status{margin:18px 0 0;font-size:14px;color:var(--soft)}
+#status.err{color:var(--red)}
+.how{margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
+.how div{padding:18px 20px;border-top:1px solid var(--stone);font-size:14px;color:var(--soft)}
+.how b{display:block;color:var(--ink);font-weight:500;margin-bottom:4px}
+.how b::before{counter-increment:s;content:"0" counter(s) "  ";color:var(--stone);font-family:"Noto Serif KR",serif}
+/* 결과 */
+#result{border-top:1px solid var(--line);background:#fff}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;padding:clamp(28px,4vw,44px);border-left:6px solid var(--g,var(--green));background:var(--gb,var(--greenbg))}
+.sig{display:flex;flex-direction:column;align-items:center;gap:8px}
+.lamp{display:flex;gap:8px;padding:10px 12px;background:#1c1b19;border-radius:40px}
+.lamp i{width:22px;height:22px;border-radius:50%;background:#3a3834}
+.lamp i.on.r{background:#e0574b;box-shadow:0 0 16px #e0574b}.lamp i.on.y{background:#e6b43c;box-shadow:0 0 16px #e6b43c}.lamp i.on.g{background:#4fb07a;box-shadow:0 0 16px #4fb07a}
+.sig b{font:700 22px/1 "Noto Serif KR",serif;color:var(--g)}
+.verdict h3{margin:0 0 6px}
+.verdict p{margin:0;color:#3d3a35}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:22px;border-top:1px solid var(--line)}
+.meta div{padding:16px 16px 0 0}
+.meta small{display:block;color:var(--soft);font-size:12px}
+.meta b{font-weight:500;font-size:15px}
+.flags{display:grid;gap:14px;margin-top:28px}
+.flag{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;padding:22px 24px;border:1px solid var(--line);background:#fff}
+.tag{align-self:start;justify-self:start;font-size:12px;font-weight:500;padding:3px 10px;letter-spacing:.02em}
+.f-d .tag{background:var(--redbg);color:var(--red)}.f-d{border-left:4px solid var(--red)}
+.f-w .tag{background:var(--amberbg);color:var(--amber)}.f-w{border-left:4px solid #d9a441}
+.f-i .tag{background:var(--bluebg);color:var(--blue)}.f-i{border-left:4px solid #8aa2bb}
+.f-o .tag{background:var(--greenbg);color:var(--green)}.f-o{border-left:4px solid var(--green)}
+.flag p{margin:4px 0 0;font-size:15px;color:#3d3a35}
+.flag .act{margin-top:10px;font-size:14px;color:var(--ink)}
+.flag .act::before{content:"할 일 · ";color:var(--stone);font-weight:500}
+details.law{margin-top:12px;font-size:13.5px;color:var(--soft);border-top:1px dashed var(--line);padding-top:10px}
+details.law summary{cursor:pointer;color:var(--stone);font-weight:500;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px}
+details.law summary::-webkit-details-marker{display:none}
+details.law summary::before{content:"＋";font-size:12px}
+details.law[open] summary::before{content:"－"}
+details.law p{font-size:13.5px;color:var(--soft);margin:6px 0 0}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);padding:clamp(22px,3vw,36px)}
+.calc label{display:block;font-size:13px;color:var(--soft);margin-bottom:14px}
+.calc input,.calc select{display:block;width:100%;margin-top:6px;min-height:46px;padding:10px 12px;border:1px solid #1c1b1933;background:#fff;font-size:16px}
+.calc .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gauge{height:18px;background:linear-gradient(90deg,#4fb07a 0 60%,#e6b43c 60% 80%,#e0574b 80% 100%);position:relative;margin:34px 0 8px}
+.gauge i{position:absolute;top:-10px;width:3px;height:38px;background:var(--ink);left:var(--x,0%);transform:translateX(-50%);transition:left .4s}
+.gauge i.edge::after{left:auto;right:0;transform:none}
+.gauge i::after{content:attr(data-v);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;white-space:nowrap}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--soft)}
+.big{font:500 clamp(30px,4vw,44px)/1.1 "Noto Serif KR",serif;margin:18px 0 6px}
+.calc ul{margin:14px 0 0;padding-left:18px;font-size:14px;color:#3d3a35}
+.calc ul li{margin:4px 0}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);padding:clamp(22px,3vw,36px)}
+.cmp label{display:block;font-size:13px;color:var(--soft)}
+.cmp input{display:block;width:100%;margin-top:6px;min-height:46px;padding:10px 12px;border:1px solid #1c1b1933;font-size:16px}
+.ok{color:var(--green);font-weight:500}.no{color:var(--red);font-weight:500}
+.sp{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.sp li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 14px;background:#faf8f3;border:1px solid var(--line);font-size:14px}
+.raw{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th,.tbl td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:12px;color:var(--soft);font-weight:400}
+.tbl td:first-child{white-space:nowrap;color:var(--soft)}
+.tbl tr.gone td{color:#a29c92;text-decoration:line-through;text-decoration-color:#a8322a99}
+.tbl tr.gone td.k{text-decoration:none}
+.tbl tr.bad td b{color:var(--red)}
+.tbl small{display:block;font-size:12px;color:var(--soft);text-decoration:none}
+.pill{display:inline-block;font-size:11px;padding:0 6px;margin-left:6px;border:1px solid currentColor;text-decoration:none}
+/* 공부 */
+.study{background:#1c1b19;color:#f3f0ea}
+.study .eyebrow{color:var(--gold)}
+.study .hint{color:#c9c3b8}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#ffffff1f;margin-top:28px}
+.parts div{background:#1c1b19;padding:26px 24px}
+.parts b{display:block;font:500 22px/1.3 "Noto Serif KR",serif;color:#fff}
+.parts small{display:block;color:var(--gold);font-size:12px;letter-spacing:.1em;margin:2px 0 10px}
+.parts p{margin:0;font-size:14px;color:#d9d4ca}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 40px;margin-top:40px}
+.rules div{border-top:1px solid #ffffff2a;padding-top:14px}
+.rules b{font-weight:500;color:#fff}
+.rules p{margin:4px 0 0;font-size:14px;color:#cfc9bd}
+.rules em{font-style:normal;color:var(--gold);font-size:12.5px}
+.quiz{margin-top:44px;padding:26px;border:1px solid #ffffff2a}
+.quiz .q{font:500 18px/1.5 "Noto Serif KR",serif;color:#fff;margin:0 0 14px}
+.quiz .opts{display:grid;gap:8px}
+.quiz button{text-align:left;min-height:46px;padding:10px 14px;background:none;border:1px solid #ffffff33;color:#f3f0ea;cursor:pointer}
+.quiz button:hover{border-color:var(--gold)}
+.quiz button.right{border-color:#4fb07a;background:#4fb07a22}.quiz button.wrong{border-color:#e0574b;background:#e0574b22}
+.quiz .exp{margin:14px 0 0;font-size:14px;color:#d9d4ca}
+.quiz .nav{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13px;color:#aaa395}
+.quiz .nav button{min-height:40px;padding:6px 14px}
+.disc{font-size:13px;color:var(--soft);border:1px solid var(--line);background:#fff;padding:18px 20px;margin:0}
+footer{padding:36px 0 60px;font-size:12.5px;color:var(--soft)}
+@media(max-width:860px){
+  .up,.calc,.cmp,.raw{grid-template-columns:minmax(0,1fr)}
+  .how,.parts,.rules{grid-template-columns:minmax(0,1fr)}
+  .meta{grid-template-columns:1fr 1fr}
+  .verdict{grid-template-columns:minmax(0,1fr)}.sig{flex-direction:row;justify-content:flex-start}
+  .flag{grid-template-columns:minmax(0,1fr);gap:8px}
+  header.top h1{display:none}
+}
+@media print{header.top,#upSec,.study,.btn{display:none!important}#result{border:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="index.html" class="logo">DH</a>
+  <h1>등기부 위험 체크</h1>
+  <a href="index.html#tools" class="home">← TOOLS</a>
+</header>
+
+<div class="intro">
+  <div class="w">
+    <p class="eyebrow">CHECK · 등기사항전부증명서</p>
+    <h2 class="title">등기부를 올리면<br>조심할 곳을 짚어드려요</h2>
+    <p class="lead">근저당, 가압류, 압류, 가처분, 경매, 가등기, 신탁, 임차권등기까지. 등기부의 갑구와 을구를 한 줄씩 읽고, 지금 살아 있는 권리만 골라 쉬운 말로 알려드려요. 전세 보증금이 안전한지도 함께 계산해요.</p>
+    <p class="priv">파일은 이 기기 안에서만 읽어요. 어디에도 보내거나 저장하지 않아요.</p>
+  </div>
+</div>
+
+<section id="upSec">
+  <div class="w">
+    <div class="up">
+      <label class="drop card" id="drop">
+        <input type="file" id="file" accept="application/pdf,.pdf,.txt" aria-label="등기부 PDF 파일 고르기">
+        <div>
+          <div class="ico" aria-hidden="true"></div>
+          <b>등기부 PDF를 끌어다 놓거나 눌러서 고르세요</b>
+          <small>인터넷등기소에서 열람·발급한 등기사항전부증명서 (말소사항 포함 권장)</small>
+        </div>
+      </label>
+      <div class="side card">
+        <h4>처음이라면 샘플로 먼저 보세요</h4>
+        <p>가상의 도안동 아파트 등기부예요. 이름과 숫자는 모두 지어낸 것이에요.</p>
+        <div class="row">
+          <button class="btn" type="button" data-sample="safe">깨끗한 집</button>
+          <button class="btn" type="button" data-sample="mid">근저당 있는 집</button>
+          <button class="btn" type="button" data-sample="bad">위험한 집</button>
+        </div>
+        <p style="margin-top:8px">PDF가 사진이나 스캔이라 글자가 안 읽히면, 등기부 글자를 복사해서 붙여넣어도 돼요.</p>
+        <div class="row"><button class="btn sm" type="button" id="pasteT">글자 붙여넣기</button></div>
+      </div>
+    </div>
+    <div id="pasteBox" hidden style="margin-top:20px">
+      <textarea id="paste" placeholder="【 갑 구 】 ( 소유권에 관한 사항 ) 부터 끝까지 붙여넣으세요"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn fill" type="button" id="pasteGo">이 글자로 분석하기</button></div>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div class="how">
+      <div><b>등기부 떼기</b>인터넷등기소(iros.go.kr)에서 주소로 찾아 열람하거나 발급해요. 계약 당일과 잔금 전에 한 번 더 떼는 게 원칙이에요.</div>
+      <div><b>올리기</b>받은 PDF를 위 칸에 올려요. 갑구(소유권)와 을구(그 밖의 권리)를 자동으로 나눠 읽어요.</div>
+      <div><b>확인하기</b>빨간색은 계약 전에 반드시 해결할 것, 노란색은 조건을 걸고 진행할 것이에요. 마지막 판단은 꼭 전문가와 함께 하세요.</div>
+    </div>
+  </div>
+</section>
+
+<div id="result" hidden>
+  <section style="padding-bottom:0">
+    <div class="w">
+      <div class="verdict" id="verdict"></div>
+      <div class="meta" id="meta"></div>
+      <div class="flags" id="flags"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="w">
+      <p class="eyebrow">DEPOSIT</p>
+      <h3>전세 보증금, 돌려받을 수 있을까</h3>
+      <p class="hint">집값에서 먼저 받아갈 돈(근저당·선순위 보증금)과 내 보증금을 더해 집값의 몇 %인지 봐요. 경매로 넘어가면 보통 시세보다 낮게 팔리기 때문에 여유가 있어야 해요.</p>
+      <div class="calc card">
+        <div>
+          <label>이 집 매매 시세 (만원)<input id="cP" inputmode="numeric" placeholder="예: 60000"></label>
+          <div class="two">
+            <label>실거래가에서 불러오기<select id="cApt"><option value="">단지 선택</option></select></label>
+            <label>면적<select id="cArea" disabled><option value="">-</option></select></label>
+          </div>
+          <label>내 보증금 (만원)<input id="cD" inputmode="numeric" placeholder="예: 40000"></label>
+          <label>근저당 채권최고액 합계 (만원) <span id="cMhint"></span><input id="cM" inputmode="numeric" value="0"></label>
+          <label>나보다 먼저 들어온 세입자 보증금 합계 (만원) · 다가구·상가주택만<input id="cS" inputmode="numeric" value="0"></label>
+        </div>
+        <div>
+          <small style="color:var(--soft);font-size:13px">시세 대비 먼저 갚을 돈 + 내 보증금</small>
+          <div class="big" id="cO">-</div>
+          <div id="cV" style="font-weight:500"></div>
+          <div class="gauge" aria-hidden="true"><i id="cG" data-v=""></i></div>
+          <div class="scale"><span>0%</span><span>60%</span><span>80%</span><span>100%+</span></div>
+          <ul id="cL"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="w">
+      <p class="eyebrow">CONTRACT</p>
+      <h3>계약서와 맞춰보기</h3>
+      <p class="hint">계약서에 적힌 집주인(임대인·매도인) 이름이 등기부의 소유자와 같은지, 특약에 무엇을 넣어야 하는지 정리했어요.</p>
+      <div class="cmp card">
+        <div>
+          <label>계약서의 임대인·매도인 이름<input id="kName" placeholder="예: 김도안"></label>
+          <p id="kOut" style="font-size:15px;margin:14px 0 0"></p>
+          <p style="font-size:13px;color:var(--soft);margin:14px 0 0">대리인이 나오면 위임장과 인감증명서를 받고, 집주인에게 직접 전화로 확인하세요. 보증금은 반드시 등기부상 소유자 명의 계좌로 보내세요.</p>
+        </div>
+        <div>
+          <h4>넣어두면 좋은 특약</h4>
+          <ul class="sp" id="sp"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="w">
+      <p class="eyebrow">RECORD</p>
+      <h3>읽어낸 등기 기록</h3>
+      <p class="hint">줄이 그어진 것은 이미 말소(지워진)된 기록이에요. 자동으로 읽은 것이라 원본과 꼭 대조해 보세요.</p>
+      <div class="raw">
+        <div><h4>갑구 · 소유권</h4><table class="tbl" id="tA"></table></div>
+        <div><h4>을구 · 소유권 이외의 권리</h4><table class="tbl" id="tB"></table></div>
+      </div>
+      <div class="row" style="margin-top:28px"><button class="btn" type="button" onclick="print()">결과 인쇄·PDF 저장</button><button class="btn" type="button" id="again">다른 등기부 보기</button></div>
+    </div>
+  </section>
+</div>
+
+<section class="study" id="study">
+  <div class="w">
+    <p class="eyebrow">STUDY · 공인중개사 시험</p>
+    <h3>등기부, 세 칸만 알면 읽혀요</h3>
+    <p class="hint">부동산공시법과 민법에서 매년 나오는 내용이에요. 위 결과의 '시험 포인트'와 같이 보면 기억에 오래 남아요.</p>
+    <div class="parts">
+      <div><small>표제부</small><b>이 집이 무엇인지</b><p>주소, 동·호수, 구조, 면적. 아파트는 1동 건물 표제부와 전유부분 표제부가 따로 있고, 대지권(땅 지분)도 여기 적혀요.</p></div>
+      <div><small>갑구</small><b>누구 집인지</b><p>소유권과 소유권을 묶는 권리. 소유권보존·이전, 가등기, 가압류, 압류, 가처분, 경매개시결정, 신탁이 여기 들어가요.</p></div>
+      <div><small>을구</small><b>누가 돈을 걸어뒀는지</b><p>소유권 이외의 권리. 근저당권, 저당권, 전세권, 임차권, 지상권, 지역권. 아무것도 없으면 을구 자체가 생략돼요.</p></div>
+    </div>
+    <div class="rules">
+      <div><b>같은 구 안에서는 순위번호 순</b><p>갑구끼리, 을구끼리는 순위번호가 빠른 권리가 앞서요.</p><em>부동산등기법 제4조 제2항</em></div>
+      <div><b>갑구와 을구 사이는 접수번호 순</b><p>서로 다른 구의 권리는 접수 날짜와 접수번호로 앞뒤를 정해요.</p><em>부동산등기법 제4조 제2항</em></div>
+      <div><b>부기등기는 주등기의 순위를 따라요</b><p>1-1처럼 붙은 번호는 원래 등기(1번)의 변경·이전이라 순위가 1번과 같아요.</p><em>부동산등기법 제5조</em></div>
+      <div><b>가등기는 순위를 미리 잡아두는 것</b><p>나중에 본등기를 하면 순위가 가등기 때로 올라가서, 그 사이에 생긴 권리는 밀려나거나 지워질 수 있어요.</p><em>부동산등기법 제91조</em></div>
+      <div><b>근저당은 '최고액'까지 책임져요</b><p>등기부에는 실제 빌린 돈이 아니라 채권최고액이 적혀요. 은행은 보통 빌려준 돈의 120% 안팎으로 잡아요.</p><em>민법 제357조</em></div>
+      <div><b>세입자 대항력은 전입 다음 날 0시부터</b><p>집을 넘겨받고 전입신고를 하면 다음 날 0시에 대항력이 생기고, 확정일자까지 받아야 경매에서 순서대로 돈을 받아요.</p><em>주택임대차보호법 제3조, 제3조의2</em></div>
+    </div>
+    <div class="quiz" id="quiz"></div>
+  </div>
+</section>
+
+<section style="padding-top:40px">
+  <div class="w">
+    <p class="disc"><b>참고용 도구예요.</b> 이 화면은 등기부의 글자를 자동으로 읽어 정리한 것으로, 법률 자문이나 권리분석 확인서가 아니에요. PDF 모양에 따라 잘못 읽거나 빠뜨릴 수 있고, 등기부에 나오지 않는 위험(세금 체납, 선순위 세입자, 위반건축물, 다른 공부의 내용 등)은 알 수 없어요. 계약 전에는 원본 등기부, 건축물대장, 전입세대 열람, 국세·지방세 완납증명서를 직접 확인하고 공인중개사·법무사·변호사와 상의하세요.</p>
+  </div>
+</section>
+<footer><div class="w">DH · 대전 서구 도안동 · 개업 준비 중 &nbsp;|&nbsp; PDF 읽기: PDF.js (Apache License 2.0)</div></footer>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = s => +String(s || "").replace(/[^\d.]/g, "") || 0;
+const won = m => { // 만원 단위
+  m = Math.round(m); if (!m) return "0원";
+  const e = Math.floor(m / 10000), r = m % 10000;
+  return (e ? e + "억" : "") + (r ? (e ? " " : "") + r.toLocaleString() + "만" : "") + "원";
+};
+const comma = m => Math.round(m).toLocaleString();
+
+/* ---------- PDF → 글자 ---------- */
+let pdfjs;
+async function pdfText(buf) {
+  if (!pdfjs) {
+    pdfjs = await import("./assets/pdfjs/pdf.min.mjs");
+    pdfjs.GlobalWorkerOptions.workerSrc = "./assets/pdfjs/pdf.worker.min.mjs";
+  }
+  const doc = await pdfjs.getDocument({ data: buf, cMapUrl: "./assets/pdfjs/cmaps/", cMapPacked: true }).promise;
+  const out = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const page = await doc.getPage(p);
+    const tc = await page.getTextContent();
+    const rows = [];
+    for (const it of tc.items) {
+      if (!it.str || !it.str.trim()) continue;
+      const x = it.transform[4], y = it.transform[5];
+      let r = rows.find(r => Math.abs(r.y - y) < 3);
+      if (!r) rows.push(r = { y, its: [] });
+      r.its.push({ x, s: it.str });
+    }
+    rows.sort((a, b) => b.y - a.y);
+    for (const r of rows) out.push(r.its.sort((a, b) => a.x - b.x).map(i => i.s).join(" "));
+  }
+  return out.join("\n");
+}
+
+/* ---------- 등기부 읽기 ---------- */
+const P = [ // [정식 이름, 종류]
+  ["소유권이전청구권가등기","가등기"],["소유권이전담보가등기","가등기"],["소유권이전청구권가처분","가처분"],
+  ["소유권일부이전","이전"],["소유권보존","보존"],["소유권이전","이전"],
+  ["임의경매개시결정","경매"],["강제경매개시결정","경매"],["경매개시결정","경매"],
+  ["가압류","가압류"],["압류","압류"],["가처분","가처분"],["가등기","가등기"],
+  ["신탁재산처분에의한신탁","신탁"],["신탁","신탁"],["예고등기","예고"],["환매특약","환매"],["금지사항","금지"],["공매공고","공매"],
+  ["근저당권설정","근저당"],["근저당권이전","근저당이전"],["근저당권변경","근저당변경"],["저당권설정","근저당"],
+  ["전세권설정","전세권"],["전세권이전","전세권이전"],["전세권변경","전세권변경"],
+  ["주택임차권","임차권"],["임차권설정","임차권"],["임차권","임차권"],
+  ["지상권설정","지상권"],["지역권설정","지역권"],["질권","질권"],["등기명의인표시변경","표시변경"],["등기명의인표시경정","표시변경"]
+];
+const sp = s => s.split("").join("\\s*");
+const RX_SRC = "(\\d{1,3}(?:-\\d{1,2})?)\\s+(\\d{1,3}(?:-\\d{1,2})?번[가-힣,\\s\\d-]{0,40}?말\\s*소|(?:\\d{1,3}(?:-\\d{1,2})?번\\s*)?[가-힣]*?(?:" +
+  P.map(p => sp(p[0])).join("|") + ")[가-힣]*)";
+// 순위번호는 보통 줄 맨 앞(왼쪽 칸)에 있어요. 줄 맨 앞에서 못 찾으면(한 줄로 붙여넣은 글자 등) 띄어쓰기 기준으로 다시 찾아요.
+const RX_LINE = new RegExp("(?:^|\\n)[ \\t]*" + RX_SRC, "g"), RX_ANY = new RegExp("(?:^|\\s)" + RX_SRC, "g");
+const RX_AMT = { 최고액: /채권최고액\s*금\s*([\d,]+)\s*원/, 청구: /청구금액\s*금\s*([\d,]+)\s*원/, 전세금: /전세금\s*금\s*([\d,]+)\s*원/, 보증금: /(?:임차)?보증금\s*금\s*([\d,]+)\s*원/, 거래가: /거래가액\s*금\s*([\d,]+)\s*원/ };
+const RX_DATE = /(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/;
+
+function sections(t) {
+  t = t.replace(/\r/g, "");
+  const cut = t.search(/주\s*요\s*등\s*기\s*사\s*항\s*요\s*약/);
+  if (cut > 0) t = t.slice(0, cut);
+  const a = t.search(/[【\[]\s*갑\s*구\s*[】\]]|갑\s*구\s*\)?\s*\(\s*소\s*유\s*권\s*에\s*관\s*한/);
+  const b = t.search(/[【\[]\s*을\s*구\s*[】\]]|을\s*구\s*\)?\s*\(\s*소\s*유\s*권\s*이\s*외/);
+  const end = t.search(/이\s*하\s*여\s*백/);
+  const stop = i => (i > 0 ? i : t.length);
+  return {
+    head: t.slice(0, a > 0 ? a : (b > 0 ? b : Math.min(t.length, 3000))),
+    A: a >= 0 ? t.slice(a, b > a ? b : stop(end)) : "",
+    B: b >= 0 ? t.slice(b, end > b ? end : t.length) : "",
+    hasA: a >= 0, hasB: b >= 0, all: t
+  };
+}
+
+function kindOf(purpose, body) {
+  const p = purpose.replace(/\s/g, "");
+  if (/말소$/.test(p) && /번/.test(p)) return "말소";
+  if (/^\d+(?:-\d+)?번/.test(p) && !/변경|경정|이전/.test(p) && /말\s*소/.test(body.slice(0, 120))) return "말소";
+  for (const [name, k] of P) if (p.includes(name)) {
+    if (k === "이전" && /가\s*등\s*기/.test(body.slice(0, 60))) return "가등기";
+    if (k === "경매" || p.includes("경매개시")) return "경매";
+    return k;
+  }
+  if (/변경|경정/.test(p)) return "변경";
+  return "기타";
+}
+
+function party(body, keys) {
+  for (const k of keys) {
+    const m = body.match(new RegExp(k + "\\s+(\\S+)(?:\\s+(\\S+))?"));
+    if (m) {
+      let n = m[1];
+      if (/^(주식회사|유한회사|\(주\)|사단법인|재단법인)$/.test(n) && m[2]) n += m[2];
+      n = n.replace(/[,.;]$/, "");
+      if (/^\d/.test(n)) continue;
+      return n;
+    }
+  }
+  return "";
+}
+
+function parseEntries(text, gu) {
+  let hits = scan(text, RX_LINE);
+  if (!hits.length) hits = scan(text, RX_ANY);
+  return build(hits, text, gu);
+}
+function scan(text, RX) {
+  const hits = [];
+  RX.lastIndex = 0;
+  let m, last = 0;
+  while ((m = RX.exec(text))) {
+    const no = m[1], main = +no.split("-")[0];
+    if (main < last || main > last + 40) continue;          // 순위번호가 갑자기 튀면 본문 속 숫자로 보고 건너뜀
+    last = main;
+    hits.push({ no, main, sub: no.includes("-"), at: m.index + m[0].indexOf(no), purpose: m[2].replace(/\s+/g, "") });
+  }
+  return hits;
+}
+function build(hits, text, gu) {
+  const es = hits.map((h, i) => {
+    const body = text.slice(h.at + h.no.length, i + 1 < hits.length ? hits[i + 1].at : text.length).replace(/\s+/g, " ").trim();
+    const d = body.match(RX_DATE);
+    const e = { gu, no: h.no, main: h.main, sub: h.sub, purpose: h.purpose, body, kind: kindOf(h.purpose, body),
+      date: d ? new Date(+d[1], +d[2] - 1, +d[3]) : null, dateS: d ? `${d[1]}.${String(d[2]).padStart(2, "0")}.${String(d[3]).padStart(2, "0")}` : "",
+      recv: (body.match(/제\s*([\d-]+)\s*호/) || [])[1] || "", gone: false, amt: {} };
+    for (const [k, rx] of Object.entries(RX_AMT)) { const a = body.match(rx); if (a) e.amt[k] = num(a[1]) / 10000; }
+    const c = body.match(/협의분할에\s*의한\s*상속|상속|증여|매매예약|매매|신탁|설정계약|가압류\s*결정|가처분\s*결정|압류|임의경매개시결정|강제경매개시결정|임차권등기명령|판결|해지|해제|취하|확정채권양도|계약양도|대물변제|공매|낙찰|매각/);
+    e.cause = c ? c[0].replace(/\s/g, "") : "";
+    e.who = party(body, e.kind === "근저당" || e.kind === "근저당이전" ? ["근저당권자", "저당권자"] :
+      e.kind === "압류" ? ["처분청", "권리자"] : e.kind === "전세권" ? ["전세권자"] : e.kind === "임차권" ? ["임차권자"] :
+      e.kind === "신탁" ? ["수탁자"] : e.kind === "가등기" ? ["가등기권자", "권리자"] : e.kind === "보존" || e.kind === "이전" ? ["소유자", "공유자"] : ["채권자", "권리자"]);
+    if (e.kind === "보존" || e.kind === "이전") {
+      const owners = [...body.matchAll(/(?:소유자|공유자)\s+(?:지분\s*[\d분의\s]+\s+)?([가-힣A-Za-z()]+)/g)].map(x => x[1]).filter(n => !/^지분/.test(n));
+      for (const x of body.matchAll(/지분\s*\d+\s*분의\s*\d+\s+([가-힣]{2,})/g)) owners.push(x[1]);
+      e.trust = /수탁자|신탁원부/.test(body) || e.cause === "신탁";
+      if (e.trust) { const t = party(body, ["수탁자"]); if (t) owners.unshift(t); }
+      e.owners = [...new Set(owners)];
+      e.share = /공유자|지분\s*\d/.test(body);
+    }
+    return e;
+  });
+  // 말소 · 변경 · 이전 반영
+  for (const e of es) {
+    if (e.kind === "말소") {
+      const nums = (e.purpose.match(/[\d-]+(?=번)/g) || []);
+      for (const n of nums) { const t = es.find(x => x.no === n && x !== e); if (t) { t.gone = true; t.goneBy = e; } }
+      // 주등기가 지워지면 그 부기도 함께 지워짐
+      for (const n of nums) if (!n.includes("-")) es.filter(x => x.main === +n && x.sub).forEach(x => x.gone = true);
+    }
+  }
+  for (const e of es) {
+    const t = e.sub ? es.find(x => x.no === String(e.main)) : null;
+    if (!t || e.gone) continue;
+    if (e.kind === "근저당변경" && e.amt.최고액) t.amt.최고액 = e.amt.최고액, t.changed = true;
+    if (e.kind === "근저당이전") { const w = party(e.body, ["근저당권자"]); if (w) t.who = w; }
+    if (e.kind === "전세권변경" && e.amt.전세금) t.amt.전세금 = e.amt.전세금;
+  }
+  return es;
+}
+
+function analyze(text) {
+  const S = sections(text);
+  if (!S.hasA && !S.hasB) return null;
+  const A = parseEntries(S.A, "갑"), B = parseEntries(S.B, "을");
+  const addr = (S.all.match(/\[(집합건물|건물|토지)\]\s*([^\n]+?)(?:\s+고유번호|\n|$)/) || []);
+  const area = (S.head.match(/전유부분의\s*건물의\s*표시[\s\S]{0,400}?([\d.]+)\s*㎡/) || [])[1];
+  const R = { A, B, kind: addr[1] || "", addr: (addr[2] || "").trim(), area: area ? +area : 0, flags: [], omitB: !S.hasB && /을구는\s*생략/.test(S.all.replace(/\s+/g, " ")) || !S.hasB, live: /현재\s*유효사항/.test(S.all) };
+  const liveA = A.filter(e => !e.gone && e.kind !== "말소"), liveB = B.filter(e => !e.gone && e.kind !== "말소");
+  const owns = liveA.filter(e => e.kind === "보존" || e.kind === "이전");
+  const own = owns[owns.length - 1];
+  R.owner = own; R.owners = own?.owners?.length ? own.owners : (own?.who ? [own.who] : []);
+  // 소유권 이후에 남아 있는 갑구 제한
+  const F = R.flags, add = (lv, title, text, act, law, e) => F.push({ lv, title, text, act, law, e });
+  const today = new Date();
+  for (const e of liveA) {
+    const w = e.who ? ` (${e.who})` : "";
+    if (e.kind === "가압류") add("d", `갑구 ${e.no}번 가압류${w}`, `누군가 집주인에게 받을 돈${e.amt.청구 ? " " + won(e.amt.청구) : ""}이 있다며 법원에서 이 집을 묶어둔 상태예요. 소송에서 이기면 경매로 넘어갈 수 있고, 그 뒤에 들어온 매수인·세입자는 밀려날 수 있어요.`, "계약 전에 가압류를 풀고(해제·말소) 등기부에서 지워진 것을 확인하세요. 잔금으로 갚는 조건이라면 특약에 꼭 적으세요.", "가압류는 금전채권을 지키려고 재산 처분을 미리 막는 보전처분이에요(민사집행법 제276조). 가압류 뒤에 한 처분은 가압류채권자에게 대항하지 못해요(처분금지의 상대적 효력).", e);
+    else if (e.kind === "압류") add("d", `갑구 ${e.no}번 압류${w}`, `세금이나 공과금을 안 내서 나라·지자체가, 또는 판결을 받은 채권자가 이 집을 압류했어요. 언제든 공매·경매로 넘어갈 수 있어요.`, "압류를 해제하고 말소된 등기부를 받은 뒤에 계약하세요. 세금 압류는 국세·지방세 완납증명서도 함께 확인하세요.", "압류는 국세징수법·지방세징수법(체납처분)이나 민사집행법(강제집행)에 따라 처분을 막는 등기예요. 당해세(그 집에 매긴 재산세 등)는 경매에서 세입자 보증금보다 먼저 가져갈 수 있어요.", e);
+    else if (e.kind === "가처분") add("d", `갑구 ${e.no}번 가처분${w}`, `이 집의 소유권을 두고 다툼이 있어 법원이 팔거나 담보로 잡지 못하게 막은 상태예요. 소송 결과에 따라 지금 집주인이 집을 잃을 수 있어요.`, "이 상태로는 계약하지 않는 게 원칙이에요. 가처분이 말소될 때까지 기다리세요.", "처분금지가처분은 특정물에 대한 청구권을 지키는 보전처분이에요(민사집행법 제300조). 가처분채권자가 본안에서 이기면 가처분 뒤의 등기는 말소될 수 있어요.", e);
+    else if (e.kind === "경매") add("d", `갑구 ${e.no}번 ${e.purpose.includes("임의") ? "임의" : e.purpose.includes("강제") ? "강제" : ""}경매개시결정${w}`, `이미 경매가 시작된 집이에요. 일반 매매나 전세 계약을 하면 경매에서 낙찰되는 순간 권리를 잃을 수 있어요.`, "일반 계약은 피하세요. 사고 싶다면 법원 경매 절차로 접근하는 게 맞아요.", "경매개시결정이 채무자에게 송달되거나 등기되면 압류 효력이 생겨요(민사집행법 제83조, 제94조). 임의경매는 근저당 같은 담보권으로, 강제경매는 판결 같은 집행권원으로 시작해요.", e);
+    else if (e.kind === "가등기") add("d", `갑구 ${e.no}번 소유권이전 가등기${w}`, `다른 사람이 이 집을 넘겨받을 권리를 미리 예약해둔 상태예요. 나중에 본등기를 하면 순위가 가등기 때로 올라가서, 그 뒤의 매수인·세입자 권리가 지워질 수 있어요.`, "가등기가 말소되기 전에는 계약하지 마세요.", "가등기 자체로는 효력이 없지만, 본등기를 하면 본등기의 순위가 가등기의 순위를 따라요(부동산등기법 제91조). 담보가등기는 가등기담보법이 적용돼요.", e);
+    else if (e.kind === "신탁") add("d", `갑구 ${e.no}번 신탁${w}`, `이 집의 법적 소유자는 신탁회사(수탁자)예요. 원래 집주인과만 계약하면 신탁회사·우선수익자(대출은행 등)가 인정하지 않아 보증금을 못 돌려받는 사고가 자주 나요.`, "등기소에서 신탁원부를 떼어 임대·매매 권한이 누구에게 있는지 보고, 수탁자와 우선수익자의 동의서를 받으세요.", "신탁등기는 신탁원부와 함께 기록돼요(부동산등기법 제81조). 신탁된 재산은 수탁자 명의라 위탁자는 단독으로 처분·임대할 권한이 없는 경우가 많아요.", e);
+    else if (e.kind === "예고") add("d", `갑구 ${e.no}번 예고등기`, `이 집의 등기를 두고 소송이 진행 중이라는 표시예요.`, "소송 결과를 확인하기 전에는 계약하지 마세요.", "예고등기는 2011년 부동산등기법 전부개정으로 없어진 제도지만, 예전에 된 기록은 남아 있을 수 있어요.", e);
+    else if (e.kind === "환매") add("w", `갑구 ${e.no}번 환매특약`, `이전 주인이 정한 기간 안에 이 집을 되사갈 수 있는 권리가 남아 있어요.`, "환매 기간과 금액을 확인하고, 기간이 남았다면 신중하세요.", "환매특약은 매매계약과 동시에 해야 하고, 부동산은 5년을 넘지 못해요(민법 제590조, 제591조). 등기하면 제3자에게도 효력이 있어요(민법 제592조).", e);
+    else if (e.kind === "금지") add("i", `갑구 ${e.no}번 금지사항`, `새 아파트에 흔히 붙는 '입주예정자 동의 없이 양도·담보 설정 금지' 같은 표시일 수 있어요. 내용을 원본에서 확인하세요.`, "금지 기간과 대상을 확인하세요. 보통 일정 기간이 지나면 말소돼요.", "주택법에 따른 부기등기(사업주체가 하는 금지사항 등기)는 입주예정자 보호를 위한 것이에요.", e);
+    else if (e.kind === "공매") add("d", `갑구 ${e.no}번 공매공고`, `세금 체납으로 공매가 진행 중이라는 표시예요.`, "일반 계약은 피하세요.", "공매는 국세징수법에 따라 한국자산관리공사(캠코)가 진행하는 매각 절차예요.", e);
+  }
+  if (own) {
+    if (own.share || R.owners.length > 1) add("w", "공동 소유", `소유자가 ${R.owners.length > 1 ? R.owners.length + "명(" + R.owners.join(", ") + ")" : "여러 명"}이에요. 한 명하고만 계약하면 나머지 소유자에게 효력을 주장하기 어려워요.`, "소유자 모두가 계약서에 서명하거나, 나머지 소유자의 위임장·인감증명서를 받으세요.", "공유물의 처분·변경에는 공유자 전원의 동의가 필요하고(민법 제264조), 관리행위(임대 등)는 지분의 과반수로 정해요(민법 제265조).");
+    if (own.date && (today - own.date) / 864e5 < 120) add("w", "최근에 주인이 바뀜", `${own.dateS}에 소유권이 넘어왔어요. 매수와 동시에 전세를 놓는 '동시진행' 집은 집값보다 전세가 비싼 경우가 있어 주의해야 해요.`, "같은 평형 최근 실거래가와 내 보증금을 꼭 비교하세요(아래 계산기).", "소유권이전등기는 등기를 해야 효력이 생겨요(민법 제186조). 매매는 잔금일로부터 60일 안에 등기를 신청해야 해요(부동산등기 특별조치법 제2조).", own);
+    if (own.cause === "상속" || own.cause === "협의분할에의한상속") add("i", "상속받은 집", "상속으로 주인이 된 집이에요. 상속인이 여러 명이면 다른 상속인과 다툼이 있는지 확인하면 좋아요.", "상속 관계가 정리됐는지 물어보세요.", "상속에 의한 취득은 등기 없이도 효력이 생겨요(민법 제187조). 다만 처분하려면 먼저 등기를 해야 해요.", own);
+    if (own.trust && !F.some(f => f.e?.kind === "신탁")) add("d", `갑구 ${own.no}번 신탁 (수탁자 ${R.owners[0] || "확인 필요"})`, `이 집은 신탁회사에 맡겨진(신탁된) 집이라 법적 소유자가 신탁회사예요. 원래 집주인과만 계약하면 신탁회사·우선수익자(대출은행 등)가 인정하지 않아 보증금을 못 돌려받는 사고가 자주 나요.`, "등기소에서 신탁원부를 떼어 임대·매매 권한이 누구에게 있는지 보고, 수탁자와 우선수익자의 동의서를 받으세요.", "신탁등기는 소유권이전등기와 함께 하고, 신탁원부는 등기기록의 일부로 봐요(부동산등기법 제81조). 위탁자는 단독으로 처분·임대할 권한이 없는 경우가 많아요.", Object.assign({}, own, { kind: "신탁" }));
+  } else add("w", "소유자를 찾지 못함", "갑구에서 소유권 기록을 읽지 못했어요. 파일이 잘렸거나 모양이 달라서일 수 있어요.", "원본 등기부의 갑구 마지막 소유자를 직접 확인하세요.", "");
+  // 을구
+  const mort = liveB.filter(e => e.kind === "근저당");
+  R.mortSum = mort.reduce((s, e) => s + (e.amt.최고액 || 0), 0);
+  for (const e of mort) add("w", `을구 ${e.no}번 근저당권${e.who ? " · " + e.who : ""}`,
+    `집을 담보로 돈을 빌렸고, 못 갚으면 ${e.who || "채권자"}가 최고 ${e.amt.최고액 ? won(e.amt.최고액) : "(금액 확인 필요)"}까지 먼저 가져갈 수 있어요. 실제 빌린 돈은 보통 이 금액을 1.2로 나눈 ${e.amt.최고액 ? won(e.amt.최고액 / 1.2) : ""} 정도예요.${e.changed ? " 나중에 최고액이 바뀐 기록(부기등기)이 있어요." : ""}`,
+    "전세라면 아래 계산기로 보증금이 안전한지 보세요. 잔금 때 갚고 말소하기로 했다면 특약에 적고, 잔금 다음 날 등기부를 다시 떼어 지워졌는지 확인하세요.",
+    "근저당권은 장래의 불특정 채권을 채권최고액 한도에서 담보해요(민법 제357조). 채무가 확정되기 전에는 빌린 돈이 0원이어도 근저당은 그대로 남아 있을 수 있어요.", e);
+  for (const e of liveB) {
+    if (e.kind === "전세권") add("w", `을구 ${e.no}번 전세권${e.who ? " · " + e.who : ""}`, `이미 다른 사람의 전세권${e.amt.전세금 ? "(전세금 " + won(e.amt.전세금) + ")" : ""}이 등기돼 있어요. 그 사람이 나보다 먼저 돈을 받아요.`, "기존 전세권이 끝나고 말소되는지 확인하세요.", "전세권자는 그 부동산 전부에 대해 후순위권리자보다 전세금을 먼저 받을 권리가 있어요(민법 제303조).", e);
+    else if (e.kind === "임차권") add("d", `을구 ${e.no}번 임차권등기${e.who ? " · " + e.who : ""}`, `전 세입자가 보증금${e.amt.보증금 ? " " + won(e.amt.보증금) : ""}을 돌려받지 못하고 나가면서 법원 명령으로 등기해 둔 경우가 많아요. 집주인이 보증금을 제때 못 돌려준 이력이 있다는 신호예요.`, "전 세입자 보증금이 정리됐는지 확인하고, 말소 전에는 계약하지 않는 게 안전해요.", "임차권등기명령으로 등기하면 이사를 가도 대항력과 우선변제권이 유지돼요(주택임대차보호법 제3조의3). 그 집에 새로 들어온 세입자는 최우선변제(소액임차인)를 받지 못해요.", e);
+    else if (e.kind === "지상권" || e.kind === "지역권") add("i", `을구 ${e.no}번 ${e.kind}`, `다른 사람이 이 땅이나 건물의 일부를 쓸 수 있는 권리예요. 전기·가스·도로 시설 때문에 설정된 경우가 많아요.`, "범위와 목적을 원본에서 확인하세요.", e.kind === "지상권" ? "지상권은 다른 사람 땅에 건물·공작물·수목을 소유하려고 쓰는 권리예요(민법 제279조)." : "지역권은 내 땅의 편의를 위해 남의 땅을 쓰는 권리예요(민법 제291조).", e);
+  }
+  if (!F.some(f => f.lv === "d") && !mort.length && !liveB.length && own)
+    add("o", "남아 있는 제한 권리가 보이지 않아요", "갑구에는 소유권만, 을구에는 살아 있는 권리가 없어요. 등기부만 보면 깨끗한 집이에요.", "계약 당일과 잔금 직전에 등기부를 다시 떼어 그 사이 새 등기가 생기지 않았는지 확인하세요.", "등기부에는 세금 체납, 선순위 세입자(전입만 한 사람)처럼 등기되지 않는 위험은 나오지 않아요. 전입세대 열람과 납세증명서를 함께 보세요.");
+  R.lv = F.some(f => f.lv === "d") ? "d" : F.some(f => f.lv === "w") ? "w" : "o";
+  return R;
+}
+
+/* ---------- 화면 ---------- */
+let R = null, trades = [];
+const LV = { d: ["위험", "var(--red)", "var(--redbg)", "r"], w: ["주의", "var(--amber)", "var(--amberbg)", "y"], o: ["양호", "var(--green)", "var(--greenbg)", "g"], i: ["참고", "var(--blue)", "var(--bluebg)", ""] };
+
+function render() {
+  const [name, c, bg, lamp] = LV[R.lv];
+  const nD = R.flags.filter(f => f.lv === "d").length, nW = R.flags.filter(f => f.lv === "w").length;
+  const v = $("#verdict");
+  v.style.setProperty("--g", c); v.style.setProperty("--gb", bg);
+  v.innerHTML = `<div class="sig"><div class="lamp"><i class="r ${lamp === "r" ? "on" : ""}"></i><i class="y ${lamp === "y" ? "on" : ""}"></i><i class="g ${lamp === "g" ? "on" : ""}"></i></div><b>${name}</b></div>
+    <div><h3>${R.lv === "d" ? "계약 전에 반드시 해결해야 할 권리가 있어요" : R.lv === "w" ? "조건을 걸고 진행하면 되는 권리가 있어요" : "등기부상으로는 깨끗한 집이에요"}</h3>
+    <p>${nD ? `위험 ${nD}건` : ""}${nD && nW ? ", " : ""}${nW ? `주의 ${nW}건` : ""}${!nD && !nW ? "살아 있는 제한 권리가 없어요" : "을 찾았어요"}. ${R.mortSum ? `살아 있는 근저당 채권최고액은 모두 <b>${won(R.mortSum)}</b>이에요.` : "근저당은 없어요."}</p></div>`;
+  const own = R.owner;
+  $("#meta").innerHTML = [
+    ["주소", R.addr || "읽지 못함"], ["현재 소유자", R.owners.join(", ") || "확인 필요"],
+    ["소유권 취득", own ? `${own.dateS || "-"} · ${own.cause || own.purpose}${own.amt.거래가 ? " · " + won(own.amt.거래가) : ""}` : "-"],
+    ["전용면적", R.area ? `${R.area}㎡ (약 ${(R.area / 3.3058).toFixed(1)}평)` : "-"]
+  ].map(([k, x]) => `<div><small>${k}</small><b>${esc(x)}</b></div>`).join("");
+  const order = { d: 0, w: 1, i: 2, o: 3 };
+  $("#flags").innerHTML = R.flags.slice().sort((a, b) => order[a.lv] - order[b.lv]).map(f => `
+    <article class="flag f-${f.lv}"><span class="tag">${LV[f.lv][0]}</span><div>
+      <h4>${esc(f.title)}${f.e?.dateS ? ` <small style="font:400 13px 'Noto Sans KR';color:var(--soft)">· ${f.e.dateS} 접수</small>` : ""}</h4>
+      <p>${esc(f.text)}</p><p class="act">${esc(f.act)}</p>
+      ${f.law ? `<details class="law"><summary>시험 포인트</summary><p>${esc(f.law)}</p></details>` : ""}</div></article>`).join("");
+  const row = e => `<tr class="${e.gone ? "gone" : ""} ${!e.gone && /가압류|압류|가처분|경매|가등기|신탁|임차권|예고|공매/.test(e.kind) ? "bad" : ""}">
+    <td class="k">${esc(e.no)}</td><td><b>${esc(e.purpose)}</b>${e.gone ? '<span class="pill" style="color:#a8322a">말소됨</span>' : ""}
+    <small>${esc([e.dateS, e.cause, e.who, e.amt.최고액 ? "최고액 " + won(e.amt.최고액) : "", e.amt.청구 ? "청구 " + won(e.amt.청구) : "", e.amt.전세금 ? "전세금 " + won(e.amt.전세금) : "", e.amt.보증금 ? "보증금 " + won(e.amt.보증금) : "", e.amt.거래가 ? "거래가 " + won(e.amt.거래가) : ""].filter(Boolean).join(" · "))}</small></td></tr>`;
+  const head = "<tr><th>순위</th><th>등기 목적 · 내용</th></tr>";
+  $("#tA").innerHTML = head + (R.A.map(row).join("") || "<tr><td colspan=2>기록 없음</td></tr>");
+  $("#tB").innerHTML = head + (R.B.map(row).join("") || `<tr><td colspan=2>${R.omitB ? "을구 기록 없음 (기록이 없으면 을구가 생략돼요)" : "기록 없음"}</td></tr>`);
+  $("#cM").value = Math.round(R.mortSum);
+  $("#cMhint").textContent = R.mortSum ? "· 등기부에서 자동 입력" : "";
+  // 단지 자동 선택
+  const key = (R.addr || "").replace(/\s/g, "");
+  const hit = [...new Set(trades.map(t => t.apt))].find(n => key.includes(n.replace(/\s/g, "")));
+  if (hit) { $("#cApt").value = hit; fillArea(R.area); }
+  calc(); contract(); specials();
+  $("#result").hidden = false;
+  $("#result").scrollIntoView();
+}
+
+function calc() {
+  const p = num($("#cP").value), d = num($("#cD").value), m = num($("#cM").value), s = num($("#cS").value);
+  const L = [];
+  if (!p) { $("#cO").textContent = "-"; $("#cV").textContent = "시세를 넣으면 계산해요"; $("#cG").style.setProperty("--x", "0%"); $("#cG").dataset.v = ""; $("#cL").innerHTML = ""; return; }
+  const r = (m + s + d) / p * 100, jr = d / p * 100;
+  $("#cO").textContent = r.toFixed(1) + "%";
+  const lv = r <= 60 ? ["비교적 여유 있어요", "var(--green)"] : r <= 80 ? ["주의 구간이에요", "var(--amber)"] : ["위험해요 · 깡통전세 우려", "var(--red)"];
+  $("#cV").textContent = lv[0]; $("#cV").style.color = lv[1];
+  $("#cG").style.setProperty("--x", Math.min(r, 100) + "%"); $("#cG").dataset.v = r.toFixed(0) + "%"; $("#cG").classList.toggle("edge", r > 92);
+  L.push(`전세가율(보증금 ÷ 시세)은 <b>${jr.toFixed(1)}%</b>예요.`);
+  if (m) L.push(`근저당 ${won(m)}이 내 보증금보다 먼저예요. 잔금 때 갚고 말소하는 조건이면 근저당을 빼고 다시 보세요: <b>${((s + d) / p * 100).toFixed(1)}%</b>.`);
+  const left = p * 0.8 - m - s;
+  L.push(left > 0 ? `시세의 80% 기준으로 넣어도 되는 보증금은 대략 <b>${won(left)}</b>까지예요.` : `근저당과 선순위 보증금만으로 시세의 80%를 넘어요.`);
+  L.push("경매로 팔리면 시세보다 낮은 값(보통 감정가의 70~90%)에 낙찰되는 일이 많아요. 60%, 80%는 흔히 쓰는 참고선이고 법적 기준은 아니에요.");
+  $("#cL").innerHTML = L.map(x => `<li>${x}</li>`).join("");
+}
+
+function contract() {
+  const n = $("#kName").value.trim(), o = $("#kOut");
+  if (!R || !R.owners.length) { o.textContent = "등기부에서 소유자를 읽지 못했어요."; return; }
+  if (!n) { o.innerHTML = `등기부상 소유자: <b>${esc(R.owners.join(", "))}</b>`; return; }
+  const same = R.owners.some(x => x.replace(/\s/g, "") === n.replace(/\s/g, ""));
+  o.innerHTML = same ? `<span class="ok">✓ 등기부 소유자와 같아요.</span>${R.owners.length > 1 ? " 다만 공동 소유라 다른 소유자의 동의도 필요해요." : ""} 신분증과 얼굴, 이름을 꼭 대조하세요.`
+    : `<span class="no">✕ 등기부 소유자(${esc(R.owners.join(", "))})와 달라요.</span> 대리인이라면 위임장·인감증명서가 필요하고, 그렇지 않다면 계약하지 마세요.${R.flags.some(f => f.e?.kind === "신탁") ? " 신탁된 집이면 수탁자(신탁회사)가 계약 당사자예요." : ""}`;
+}
+
+function specials() {
+  const S = ["임대인은 잔금일 다음 날까지 이 집에 근저당 등 새로운 권리를 설정하지 않는다. 어기면 임차인은 계약을 해제하고 임대인은 받은 돈을 즉시 돌려준다.",
+    "임대인은 계약일 현재 국세·지방세 체납이 없음을 확인하고, 잔금 전까지 납세증명서를 임차인에게 보여준다."];
+  const mort = (R?.B || []).filter(e => !e.gone && e.kind === "근저당").reverse();
+  for (const e of mort) S.unshift(`임대인(매도인)은 잔금 지급과 동시에 을구 ${e.no}번 근저당권(채권최고액 ${e.amt.최고액 ? won(e.amt.최고액) : "○○원"})을 전액 상환하고 말소 등기를 신청한다. 말소되지 않으면 계약을 해제할 수 있다.`);
+  for (const f of (R?.flags || []).slice().reverse()) if (f.e && /가압류|압류|가처분/.test(f.e.kind)) S.unshift(`임대인(매도인)은 잔금일 전까지 갑구 ${f.e.no}번 ${f.e.kind} 등기를 말소하고, 말소된 등기부를 임차인(매수인)에게 보여준다. 이행하지 않으면 계약은 해제되고 받은 돈은 즉시 돌려준다.`);
+  if (R?.flags.some(f => f.e?.kind === "신탁")) S.unshift("이 계약은 수탁자(신탁회사)와 우선수익자의 서면 동의를 받은 것을 조건으로 하며, 동의서를 계약서에 첨부한다.");
+  S.push("전세자금대출이나 전세보증보험 가입이 임대인 사유로 거절되면 계약을 해제하고 계약금을 돌려준다.");
+  $("#sp").innerHTML = S.map((s, i) => `<li><span>${esc(s)}</span><button class="btn sm" type="button" data-copy="${i}">복사</button></li>`).join("");
+  $("#sp").onclick = e => { const b = e.target.closest("[data-copy]"); if (!b) return; navigator.clipboard?.writeText(S[+b.dataset.copy]); b.textContent = "복사됨"; setTimeout(() => b.textContent = "복사", 1500); };
+}
+
+/* ---------- 실거래가 연결 ---------- */
+function fillArea(want) {
+  const n = $("#cApt").value, sel = $("#cArea");
+  if (!n) { sel.disabled = true; sel.innerHTML = "<option>-</option>"; return; }
+  const areas = [...new Set(trades.filter(t => t.apt === n).map(t => Math.round(t.area)))].sort((a, b) => a - b);
+  sel.disabled = false;
+  sel.innerHTML = areas.map(a => `<option value="${a}">${a}㎡</option>`).join("");
+  if (want) { const best = areas.reduce((b, a) => Math.abs(a - want) < Math.abs(b - want) ? a : b, areas[0]); sel.value = best; }
+  setPrice();
+}
+function setPrice() {
+  const n = $("#cApt").value, a = +$("#cArea").value;
+  const ts = trades.filter(t => t.apt === n && Math.round(t.area) === a).sort((x, y) => y.date.localeCompare(x.date)).slice(0, 5).map(t => t.price).sort((x, y) => x - y);
+  if (ts.length) { $("#cP").value = ts[Math.floor(ts.length / 2)]; calc(); }
+}
+fetch("data/trades.json").then(r => r.json()).then(j => {
+  trades = j.trades || [];
+  $("#cApt").innerHTML = '<option value="">단지 선택</option>' + [...new Set(trades.map(t => t.apt))].sort().map(n => `<option>${esc(n)}</option>`).join("");
+}).catch(() => { $("#cApt").closest("label").hidden = true; $("#cArea").closest("label").hidden = true; });
+$("#cApt").onchange = () => fillArea(R?.area);
+$("#cArea").onchange = setPrice;
+["#cP", "#cD", "#cM", "#cS"].forEach(s => $(s).addEventListener("input", calc));
+$("#kName").addEventListener("input", contract);
+
+/* ---------- 입력 ---------- */
+const st = (t, err) => { $("#status").textContent = t; $("#status").className = err ? "err" : ""; };
+function run(text, from) {
+  const r = analyze(text);
+  if (!r) { st(`${from}에서 갑구·을구를 찾지 못했어요. 등기사항전부증명서가 맞는지, 글자가 선택되는 PDF인지 확인해 주세요. 사진·스캔 PDF라면 '글자 붙여넣기'를 써 주세요.`, true); return; }
+  R = r; st(`${from} 읽기 완료 · 갑구 ${r.A.length}건, 을구 ${r.B.length}건`); render();
+}
+async function onFile(f) {
+  if (!f) return;
+  st("등기부를 읽는 중이에요…");
+  try {
+    if (/\.txt$/i.test(f.name)) return run(await f.text(), f.name);
+    const t = await pdfText(await f.arrayBuffer());
+    if (t.replace(/\s/g, "").length < 50) return st("이 PDF에는 읽을 수 있는 글자가 없어요(사진·스캔 파일). 등기부 글자를 복사해 '글자 붙여넣기'에 넣어 주세요.", true);
+    run(t, f.name);
+  } catch (e) { console.error(e); st("PDF를 열지 못했어요. 암호가 걸렸거나 손상된 파일일 수 있어요.", true); }
+}
+$("#file").onchange = e => onFile(e.target.files[0]);
+const drop = $("#drop");
+["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => onFile(e.dataTransfer.files[0]));
+$("#pasteT").onclick = () => { $("#pasteBox").hidden = !$("#pasteBox").hidden; if (!$("#pasteBox").hidden) $("#paste").focus(); };
+$("#pasteGo").onclick = () => run($("#paste").value, "붙여넣은 글자");
+$("#again").onclick = () => { $("#result").hidden = true; $("#file").value = ""; st(""); $("#upSec").scrollIntoView(); };
+
+/* ---------- 샘플 (모두 가상) ---------- */
+const HEAD = `등기사항전부증명서(말소사항 포함) - 집합건물
+[집합건물] 대전광역시 서구 도안동 1564 도안18단지린풀하우스 제1203동 제15층 제1502호 고유번호 1601-2014-000000
+【 표 제 부 】 ( 1동의 건물의 표시 )
+표시번호 접 수 소재지번,건물명칭 및 번호 건 물 내 역 등기원인 및 기타사항
+1 2014년11월20일 대전광역시 서구 도안동 1564 철근콘크리트구조 (철근)콘크리트지붕 25층 공동주택(아파트)
+( 전유부분의 건물의 표시 )
+1 2014년11월20일 제15층 제1502호 철근콘크리트구조 84.97㎡
+( 대지권의 표시 ) 1 소유권대지권 98765.4분의 52.31`;
+const SAMPLES = {
+  safe: HEAD + `
+【 갑 구 】 ( 소유권에 관한 사항 )
+순위번호 등 기 목 적 접 수 등 기 원 인 권리자 및 기타사항
+1 소유권보존 2014년11월20일 제45210호 소유자 대전도시공사 대전광역시 서구 둔산로 100
+2 소유권이전 2015년2월3일 제3120호 2014년12월1일 매매 소유자 이한빛 800101-******* 대전광역시 서구 도안동로 10 거래가액 금310,000,000원
+3 소유권이전 2021년6월14일 제71233호 2021년4월30일 매매 소유자 김도안 850505-******* 대전광역시 서구 도안동로 22 거래가액 금540,000,000원
+【 을 구 】 ( 소유권 이외의 권리에 관한 사항 )
+순위번호 등 기 목 적 접 수 등 기 원 인 권리자 및 기타사항
+1 근저당권설정 2015년2월3일 제3121호 2015년2월3일 설정계약 채권최고액 금180,000,000원 채무자 이한빛 근저당권자 주식회사하나은행 110111-0000000
+2 1번근저당권설정등기말소 2021년6월14일 제71234호 2021년6월14일 해지
+-- 이 하 여 백 --`,
+  mid: HEAD + `
+【 갑 구 】 ( 소유권에 관한 사항 )
+순위번호 등 기 목 적 접 수 등 기 원 인 권리자 및 기타사항
+1 소유권보존 2014년11월20일 제45210호 소유자 대전도시공사 대전광역시 서구 둔산로 100
+2 소유권이전 2019년9월2일 제90311호 2019년7월20일 매매 공유자 지분 2분의 1 박서윤 880202-******* 대전광역시 서구 도안동로 30 지분 2분의 1 정민호 870303-******* 대전광역시 서구 도안동로 30 거래가액 금430,000,000원
+3 가압류 2022년3월8일 제21007호 2022년3월7일 대전지방법원의 가압류결정(2022카단1234) 청구금액 금25,000,000원 채권자 주식회사도안캐피탈 110111-0000000
+4 3번가압류등기말소 2022년8월19일 제65020호 2022년8월17일 해제
+【 을 구 】 ( 소유권 이외의 권리에 관한 사항 )
+순위번호 등 기 목 적 접 수 등 기 원 인 권리자 및 기타사항
+1 근저당권설정 2019년9월2일 제90312호 2019년9월2일 설정계약 채권최고액 금300,000,000원 채무자 박서윤 근저당권자 주식회사국민은행 110111-0000000
+1-1 1번근저당권변경 2023년1월10일 제3311호 2023년1월10일 변경계약 채권최고액 금240,000,000원
+-- 이 하 여 백 --`,
+  bad: HEAD + `
+【 갑 구 】 ( 소유권에 관한 사항 )
+순위번호 등 기 목 적 접 수 등 기 원 인 권리자 및 기타사항
+1 소유권보존 2014년11월20일 제45210호 소유자 대전도시공사 대전광역시 서구 둔산로 100
+2 소유권이전 ${(() => { const d = new Date(Date.now() - 50 * 864e5); return `${d.getFullYear()}년${d.getMonth() + 1}월${d.getDate()}일`; })()} 제88123호 매매 소유자 최빌라 900909-******* 서울특별시 강서구 화곡로 1 거래가액 금570,000,000원
+3 가압류 2026년9월1일 제80222호 2026년8월30일 대전지방법원의 가압류결정(2026카단5678) 청구금액 금80,000,000원 채권자 김채권 700707-*******
+4 압류 2026년10월12일 제91003호 2026년10월10일 압류(세무과-12345) 권리자 대전광역시서구
+5 임의경매개시결정 2026년11월20일 제99876호 2026년11월19일 대전지방법원의 임의경매개시결정(2026타경1111) 채권자 주식회사한빛저축은행
+【 을 구 】 ( 소유권 이외의 권리에 관한 사항 )
+순위번호 등 기 목 적 접 수 등 기 원 인 권리자 및 기타사항
+1 근저당권설정 2026년8월2일 제66001호 2026년8월2일 설정계약 채권최고액 금420,000,000원 채무자 최빌라 근저당권자 주식회사한빛저축은행 110111-0000000
+2 근저당권설정 2026년8월20일 제70011호 2026년8월20일 설정계약 채권최고액 금60,000,000원 채무자 최빌라 근저당권자 이사채 750505-*******
+3 주택임차권 2026년11월3일 제95001호 2026년10월28일 대전지방법원의 임차권등기명령(2026카임333) 임차보증금 금350,000,000원 범 위 주거용 건물 전부 임차권자 한세입
+-- 이 하 여 백 --`
+};
+document.querySelectorAll("[data-sample]").forEach(b => b.onclick = () => {
+  run(SAMPLES[b.dataset.sample], "샘플 등기부(가상)");
+  if (b.dataset.sample !== "safe") $("#cD").value = b.dataset.sample === "bad" ? 30000 : 35000; else $("#cD").value = 40000;
+  calc();
+});
+
+/* ---------- 시험 퀴즈 ---------- */
+const QZ = [
+  ["근저당권이 설정된 등기부에 적히는 금액은?", ["실제 빌린 돈", "채권최고액", "집의 감정가", "이자 합계"], 1, "근저당권은 채권최고액만 등기해요. 실제 대출금은 보통 최고액의 약 80% 수준이에요(민법 제357조)."],
+  ["갑구 3번 가압류(접수 5월 1일)와 을구 1번 근저당(접수 4월 1일)의 순위는?", ["갑구가 항상 앞선다", "을구가 항상 앞선다", "접수번호(날짜)가 빠른 근저당이 앞선다", "같은 순위다"], 2, "서로 다른 구의 등기는 접수번호 순서로 순위를 정해요(부동산등기법 제4조 제2항)."],
+  ["을구 '1-1 1번근저당권변경' 등기의 순위는?", ["1-1번 고유의 순위", "1번 근저당과 같은 순위", "가장 마지막 순위", "순위가 없다"], 1, "부기등기의 순위는 주등기의 순위에 따라요(부동산등기법 제5조)."],
+  ["세입자가 3월 2일 이사하고 전입신고를 했다. 대항력이 생기는 때는?", ["3월 2일 즉시", "3월 3일 0시", "확정일자를 받은 날", "계약일"], 1, "주택의 인도와 주민등록을 마친 다음 날부터 대항력이 생겨요(주택임대차보호법 제3조 제1항)."],
+  ["다음 중 등기부 '을구'에 기록되는 것은?", ["가압류", "가처분", "전세권", "소유권이전청구권가등기"], 2, "전세권·근저당권·지상권·지역권·임차권은 을구, 소유권과 소유권을 제한하는 가압류·가처분·가등기는 갑구예요."],
+  ["가등기 뒤에 본등기를 하면, 본등기의 순위는?", ["본등기를 한 때", "가등기를 한 때", "계약을 한 때", "법원이 정한다"], 1, "가등기에 의한 본등기의 순위는 가등기의 순위에 따라요(부동산등기법 제91조)."]
+];
+let qi = 0;
+function quiz() {
+  const [q, os, a, ex] = QZ[qi];
+  $("#quiz").innerHTML = `<p class="eyebrow" style="margin-bottom:8px">오늘의 기출 감각 · ${qi + 1}/${QZ.length}</p><p class="q">${esc(q)}</p>
+    <div class="opts">${os.map((o, i) => `<button type="button" data-i="${i}">${i + 1}. ${esc(o)}</button>`).join("")}</div><p class="exp" hidden></p>
+    <div class="nav"><button type="button" class="btn sm" id="qP" style="color:#f3f0ea;border-color:#ffffff44">← 이전</button><span>문제를 눌러 답을 확인하세요</span><button type="button" class="btn sm" id="qN" style="color:#f3f0ea;border-color:#ffffff44">다음 →</button></div>`;
+  $("#quiz .opts").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    $("#quiz").querySelectorAll(".opts button").forEach((x, i) => x.classList.toggle("right", i === a));
+    if (+b.dataset.i !== a) b.classList.add("wrong");
+    const p = $("#quiz .exp"); p.hidden = false; p.textContent = (+b.dataset.i === a ? "정답! " : "아쉬워요. ") + ex;
+  };
+  $("#qP").onclick = () => { qi = (qi + QZ.length - 1) % QZ.length; quiz(); };
+  $("#qN").onclick = () => { qi = (qi + 1) % QZ.length; quiz(); };
+}
+quiz();
+window.__dh = { analyze, run, SAMPLES };
+</script>
+</body>
+</html>
