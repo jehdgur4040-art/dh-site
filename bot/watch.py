@@ -2,20 +2,22 @@
 """
 DH 실거래 알림 봇
 
-관심 단지에 새 아파트 매매 실거래가 신고되면 텔레그램으로 알려 줍니다.
+관심 단지에 새 아파트 매매 실거래가 신고되면 카카오톡(나에게 보내기)으로 알려 줍니다.
 GitHub Actions가 하루 두 번 자동으로 실행하고, 내 컴퓨터에서 직접 돌려도 됩니다.
 
 필요한 값 (환경변수):
     DATA_GO_KR_KEY      공공데이터포털 일반 인증키(Decoding)
-    TELEGRAM_BOT_TOKEN  텔레그램 봇 토큰 (BotFather 에서 받음)
-    TELEGRAM_CHAT_ID    알림 받을 내 채팅 번호
+    KAKAO_REST_KEY      카카오 디벨로퍼스 앱의 REST API 키
+    KAKAO_CLIENT_SECRET (켜 둔 경우만) 카카오 로그인 Client Secret
+    KAKAO_REFRESH_TOKEN 카카오 연결 때 받은 토큰 (봇이 알아서 연장)
 
 실행:
     python bot/watch.py            ← 새 거래 확인 후 알림
     python bot/watch.py --dry-run  ← 알림은 안 보내고 화면에만 출력
-    python bot/watch.py --test     ← 텔레그램 연결 시험 메시지 1개
+    python bot/watch.py --test     ← 카카오톡 시험 메시지 1개
+    python bot/watch.py --kakao-login 코드  ← 처음 카카오 연결
 """
-import os, sys, json, time, datetime, urllib.parse, urllib.request
+import os, re, sys, json, time, datetime, urllib.parse, urllib.request, urllib.error
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -127,24 +129,90 @@ def describe(t, history):
     return "\n".join(lines)
 
 
+KAUTH = "https://kauth.kakao.com/oauth/token"
+KAPI = "https://kapi.kakao.com/v2/api/talk/memo/default/send"
+_access = None
+
+
+def post(url, fields, headers=None, tries=3):
+    data = urllib.parse.urlencode(fields).encode()
+    for n in range(tries):
+        req = urllib.request.Request(url, data, headers or {})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            return json.loads(e.read().decode() or "{}") | {"_http": e.code}
+        except OSError:
+            if n == tries - 1:
+                raise
+            time.sleep(3)
+
+
+def kakao_fields(**extra):
+    rest = os.environ.get("KAKAO_REST_KEY")
+    if not rest:
+        raise SystemExit("KAKAO_REST_KEY(카카오 REST API 키)가 없어요.")
+    f = {"client_id": rest} | extra
+    if os.environ.get("KAKAO_CLIENT_SECRET"):
+        f["client_secret"] = os.environ["KAKAO_CLIENT_SECRET"]
+    return f
+
+
+def save_refresh(tok):
+    """카카오가 새 refresh token 을 주면 파일에 적어 둠 → 워크플로가 GitHub 비밀값을 바꿔 줌."""
+    path = os.environ.get("KAKAO_NEW_REFRESH_FILE")
+    if path:
+        Path(path).write_text(tok, encoding="utf-8")
+        print("카카오 로그인 기간이 새로 연장됐어요(새 토큰 저장).")
+    else:
+        print("새 refresh token:", tok)
+
+
+def kakao_access():
+    global _access
+    if _access:
+        return _access
+    rt = os.environ.get("KAKAO_REFRESH_TOKEN")
+    if not rt:
+        raise SystemExit("KAKAO_REFRESH_TOKEN 이 없어요. 사용법의 '카카오 연결'을 먼저 해 주세요.")
+    r = post(KAUTH, kakao_fields(grant_type="refresh_token", refresh_token=rt))
+    if "access_token" not in r:
+        raise SystemExit(f"카카오 로그인이 만료됐거나 잘못됐어요. 사용법의 '카카오 다시 연결'을 해 주세요. ({r})")
+    if r.get("refresh_token"):
+        save_refresh(r["refresh_token"])
+    _access = r["access_token"]
+    return _access
+
+
+def kakao_login(code):
+    """처음 한 번: 카카오 로그인 후 받은 코드로 refresh token 발급."""
+    redirect = os.environ.get("KAKAO_REDIRECT_URI", SITE + "kakao.html")
+    r = post(KAUTH, kakao_fields(grant_type="authorization_code", redirect_uri=redirect, code=code.strip()))
+    if "refresh_token" not in r:
+        raise SystemExit(f"카카오 연결 실패: {r.get('error_description') or r}\n코드는 10분 안에 한 번만 쓸 수 있어요. 다시 로그인해서 새 코드를 받아 주세요.")
+    save_refresh(r["refresh_token"])
+    global _access
+    _access = r["access_token"]
+
+
+def plain(text):
+    return re.sub(r"</?b>", "", text)
+
+
 def send(text, dry):
+    text = plain(text)
     if dry:
         print("----- 알림 -----\n" + text + "\n")
         return
-    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
-    if not token or not chat:
-        raise SystemExit("TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID 가 없어요.")
-    data = urllib.parse.urlencode({"chat_id": chat, "text": text, "parse_mode": "HTML",
-                                   "disable_web_page_preview": "true"}).encode()
-    for n in range(3):
-        try:
-            with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=20) as r:
-                if json.load(r).get("ok"):
-                    return
-        except OSError as e:
-            if n == 2:
-                raise SystemExit(f"텔레그램 전송 실패: {e}")
-            time.sleep(3)
+    link = SITE + "apt.html"
+    obj = {"object_type": "text", "text": text[:200],
+           "link": {"web_url": link, "mobile_web_url": link}, "button_title": "지도에서 보기"}
+    r = post(KAPI, {"template_object": json.dumps(obj, ensure_ascii=False)},
+             {"Authorization": f"Bearer {kakao_access()}"})
+    if r.get("result_code") != 0:
+        raise SystemExit(f"카카오톡 전송 실패: {r}")
+    time.sleep(0.5)
 
 
 def wanted(t, cfg):
@@ -172,6 +240,10 @@ def merge_site_data(fresh_by_month):
 
 def main():
     dry = "--dry-run" in sys.argv
+    if "--kakao-login" in sys.argv:
+        kakao_login(sys.argv[sys.argv.index("--kakao-login") + 1])
+        send("✅ DH 실거래 알림 봇이 카카오톡에 연결됐어요.\n관심 단지에 새 거래가 신고되면 여기로 알려 드릴게요.", dry)
+        return
     if "--test" in sys.argv:
         send("✅ DH 실거래 알림 봇이 연결됐어요.\n관심 단지에 새 거래가 신고되면 여기로 알려 드릴게요.", dry)
         return
@@ -209,8 +281,6 @@ def main():
             for t in cancels:
                 send(f"⚠️ <b>거래 취소(해제) 신고</b>\n{t['apt']} {t['area']:.2f}㎡ {t['floor']}층 {won(t['price'])}원\n"
                      f"계약 {t['date']} → 해제 {t['cancel']}", dry)
-        if new:
-            send(f"오늘 새 거래 {len(new)}건 · 지도에서 보기 👉 {SITE}apt.html", dry)
     print(f"새 거래 {len(new)}건, 취소 {len(cancels)}건" + (" (첫 실행이라 알림 없이 기억만 함)" if first_run else ""))
 
     if not dry:
