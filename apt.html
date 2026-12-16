@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b0b0c;--land:#111214;--sea:#2a2823;--ink:#f3f0ea;--soft:#a7a39b;--line:#ffffff1f;--road:#1c1d20;--brown:#bfae90;--acc:#bfae90;--panel:#0f0f11}
+:root{color-scheme:light;--bg:#f7f4ee;--land:#ece7dd;--sea:#cfdbe3;--ink:#1c1b19;--soft:#5f5a52;--line:#1c1b191f;--road:#ffffff;--brown:#8a7046;--acc:#8a7046;--panel:#fbf9f5}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
@@ -70,6 +70,20 @@ th:first-child,td:first-child{text-align:left}th{color:var(--soft);font-weight:4
 .msg{padding:20px;font-size:15px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:55vh auto}aside{border-left:0;border-top:1px solid var(--line)}body{height:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* LIGHT THEME (12/16) */
+body{font-weight:400}
+header{background:#fffffff0;backdrop-filter:blur(10px)}
+.act,.back{border-color:#1c1b1955}.act:hover,.act.fill{color:#fff}
+.home{border-color:#1c1b1955}.home:hover{color:#fff}
+.pin{background:#fffffff2;border-color:#1c1b1922;box-shadow:0 8px 24px -6px #1c1b1940}
+.pin::after{border-top-color:#fffffff2}
+.pin.on{background:var(--ink);color:#fff}.pin.on b{color:#c9b48a}
+#note{background:#fffffff0;box-shadow:0 4px 14px -4px #1c1b1930}
+aside{box-shadow:-20px 0 40px -30px #1c1b1940}
+.bar div{background:linear-gradient(90deg,#c9b48a66,#c9b48a1a)}
+th,td{font-weight:400}
+
+.act.soon,.act.soon:hover{color:var(--soft);border:1px dashed #1c1b1940;background:none}
 </style>
 </head>
 <body>
@@ -130,7 +144,7 @@ const favs = () => { try { return JSON.parse(localStorage.getItem("dh-fav") || "
 const isFav = n => favs().includes(n);
 const toggleFav = n => { const f = favs(); try { localStorage.setItem("dh-fav", JSON.stringify(f.includes(n) ? f.filter(x => x !== n) : f.concat(n))); } catch {} };
 
-const COLS = ["#f3f0ea", "#bfae90", "#7fa6c9", "#c98f7f", "#9cc49a"];
+const COLS = ["#1c1b19", "#a8874f", "#3f6f9a", "#b0624f", "#4f8a5a"];
 function trend(g) {
   const ts = g.trades.slice().reverse();
   if (ts.length < 2) return '<p class="sub">거래가 2건 이상이면 흐름을 보여드려요.</p>';
@@ -139,10 +153,10 @@ function trend(g) {
   const d0 = Date.parse(ts[0].date), d1 = Date.parse(ts[ts.length - 1].date) || d0 + 1;
   const ps = ts.map(t => t.price), lo = Math.min(...ps) * .97, hi = Math.max(...ps) * 1.03;
   const X = d => P.l + (Date.parse(d) - d0) / ((d1 - d0) || 1) * (W - P.l - P.r), Y = v => P.t + (1 - (v - lo) / ((hi - lo) || 1)) * (H - P.t - P.b);
-  const ticks = [lo, (lo + hi) / 2, hi].map(v => `<text x="${P.l - 6}" y="${Y(v) + 4}" text-anchor="end" fill="#a7a39b" font-size="10">${(v / 10000).toFixed(1)}억</text><line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ffffff14"/>`).join("");
+  const ticks = [lo, (lo + hi) / 2, hi].map(v => `<text x="${P.l - 6}" y="${Y(v) + 4}" text-anchor="end" fill="#5f5a52" font-size="10">${(v / 10000).toFixed(1)}억</text><line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1c1b1914"/>`).join("");
   const lines = areas.map((a, k) => { const pts = ts.filter(t => Math.round(t.area) === a); const c = COLS[k % COLS.length];
     return `<polyline fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="1.2" points="${pts.map(t => `${X(t.date).toFixed(1)},${Y(t.price).toFixed(1)}`).join(" ")}"/>` + pts.map(t => `<circle cx="${X(t.date).toFixed(1)}" cy="${Y(t.price).toFixed(1)}" r="3" fill="${c}"><title>${esc(t.date)} · ${t.area.toFixed(1)}㎡ · ${t.floor}층 · ${esc(won(t.price))}</title></circle>`).join(""); }).join("");
-  const xl = `<text x="${P.l}" y="${H - 4}" fill="#a7a39b" font-size="10">${esc(ts[0].date.slice(2, 7).replace("-", "."))}</text><text x="${W - P.r}" y="${H - 4}" text-anchor="end" fill="#a7a39b" font-size="10">${esc(ts[ts.length - 1].date.slice(2, 7).replace("-", "."))}</text>`;
+  const xl = `<text x="${P.l}" y="${H - 4}" fill="#5f5a52" font-size="10">${esc(ts[0].date.slice(2, 7).replace("-", "."))}</text><text x="${W - P.r}" y="${H - 4}" text-anchor="end" fill="#5f5a52" font-size="10">${esc(ts[ts.length - 1].date.slice(2, 7).replace("-", "."))}</text>`;
   return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="거래 가격 흐름">${ticks}${lines}${xl}</svg><div class="lg">${areas.map((a, k) => `<span><i style="background:${COLS[k % COLS.length]}"></i>${a}㎡</span>`).join("")}</div>`;
 }
 
@@ -229,7 +243,7 @@ function drawSketch(why) {
   const lats = pts.map(g => g.lat), lngs = pts.map(g => g.lng);
   const [a, b, c, d] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
   box.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M78 -5 C70 25 92 45 80 70 S70 95 74 110" fill="none" stroke="#17212b" stroke-width="7"/>
+    <path d="M78 -5 C70 25 92 45 80 70 S70 95 74 110" fill="none" stroke="#cfdbe3" stroke-width="7"/>
     <path d="M-5 30 H105 M-5 62 H105 M20 -5 V105 M48 -5 V105" stroke="var(--road)" stroke-width="2.4"/>
     <path d="M-5 30 H105 M-5 62 H105 M20 -5 V105 M48 -5 V105" stroke="var(--line)" stroke-width=".3"/>
   </svg><div id="note">${esc(why)}</div>`;

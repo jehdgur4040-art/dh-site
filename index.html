@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;500;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b0b0c;--ink:#f3f0ea;--soft:#a7a39b;--line:#ffffff1f;--card:#141416;--stone:#bfae90;--ivory:#f3f0ea}
+:root{color-scheme:light;--bg:#f7f4ee;--ink:#1c1b19;--soft:#5f5a52;--line:#1c1b191f;--card:#ffffff;--stone:#8a7046;--gold:#c9b48a;--ivory:#f3f0ea;--shadow:0 1px 2px #1c1b190d,0 12px 40px -12px #1c1b1926}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 /* 상가 · 다가구 */
@@ -276,6 +276,95 @@ footer p{margin:0}
 }
 @media(max-width:480px){.cmpt td,.cmpt th{padding:12px 4px;font-size:13px}.chart b{font-size:9px}.tabs button{padding:8px 12px}th:nth-child(3),td:nth-child(3){display:none}.figs{gap:24px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+/* ===== LIGHT THEME (12/16) : 밝고 읽기 쉬운 고급 톤 ===== */
+body{font-weight:400;line-height:1.8}
+::selection{background:#c9b48a55}
+.lead{color:#3d3a35}
+.figs b{color:var(--ink)}
+.eyebrow{font-weight:500;letter-spacing:.14em}
+h2{letter-spacing:-.01em}
+/* 사진 위 영역은 흰 글자 유지 */
+.hero,.pagehero,.band,.zt,.tiles a{color:#fff}
+.hero .lead,.pagehero .lead,.band .lead,.zt .lead{color:#ffffffe0}
+.hero .eyebrow,.pagehero .eyebrow,.band .eyebrow,.zt .eyebrow,.tiles .t small{color:var(--gold)}
+.pagehero .hint{color:#ffffffc0}
+.pagehero .btn,.band .btn{color:#fff;border-color:#ffffff88}
+.pagehero .btn:hover,.band .btn:hover{background:#fff;color:var(--ink)}
+/* 메인 영상: 덜 어둡게, 글자는 또렷하게 */
+.hero video{filter:brightness(1.28) contrast(1.06) saturate(1.12)}
+.hero::after{background:linear-gradient(180deg,#00000040 0%,#0000 22%,#0000 48%,#0b0c10b0 100%)}
+.hero .logo{text-shadow:0 6px 40px #0008,0 1px 2px #0006}
+.hero .tag{color:#fff;font-weight:500;text-shadow:0 1px 12px #000a}
+.hero .say{text-shadow:0 2px 30px #000c}
+.hero .cue{color:#ffffffd0}
+.credit{color:#ffffffa0}
+/* 각 메뉴 첫 사진: 사진은 밝게, 글자 뒤만 살짝 어둡게 */
+.pagehero::before,.pagehero.bright::before{background:linear-gradient(180deg,#0000 0%,#0000 30%,#0a0b0e55 62%,#0a0b0ecc 100%)}
+.pagehero.bright h1,.pagehero.bright .lead,.pagehero.bright .eyebrow{text-shadow:0 2px 20px #0008}
+.pagehero h1{text-shadow:0 2px 30px #0006}
+.pagehero.duo{background:var(--bg)}
+.band::before{background:linear-gradient(180deg,#0000 0%,#0000 22%,#0a0b0e44 50%,#0a0b0ed0 100%)}
+.tiles a{box-shadow:0 30px 60px -30px #000a}
+/* 왼쪽 메뉴: 영상 위에선 투명, 나머지는 밝은 유리 */
+#side{background:linear-gradient(90deg,#00000070,#0000)}
+#side .brand{color:#fff}
+#side nav a{color:#ffffffc8}#side nav a:hover,#side nav a[aria-current=page]{color:#fff}
+#side nav a small{color:#ffffff99}#side .foot{color:#ffffffa8}
+body.scrolled #side,body:not([data-view=home]) #side{background:#fbf9f5e6;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-right:1px solid var(--line)}
+body.scrolled #side .brand,body:not([data-view=home]) #side .brand{color:var(--ink)}
+body.scrolled #side nav a,body:not([data-view=home]) #side nav a{color:#1c1b19a0}
+body.scrolled #side nav a:hover,body.scrolled #side nav a[aria-current=page],body:not([data-view=home]) #side nav a:hover,body:not([data-view=home]) #side nav a[aria-current=page]{color:var(--ink)}
+body.scrolled #side nav a small,body:not([data-view=home]) #side nav a small{color:#1c1b1980}
+body.scrolled #side .foot,body:not([data-view=home]) #side .foot{color:var(--soft)}
+/* 음악 버튼 */
+#mus{background:#ffffff1f;border-color:#ffffff66}
+body.scrolled #mus,body:not([data-view=home]) #mus{background:#ffffffd9;color:var(--ink);border-color:var(--line);box-shadow:var(--shadow)}
+body.scrolled #mus:hover,body:not([data-view=home]) #mus:hover{background:var(--ink);color:#fff}
+@keyframes breathe{50%{border-color:#c9b48a}}
+/* 버튼 */
+.btn{border-color:#1c1b1966;font-weight:500}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.fill{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.fill:hover{background:var(--stone);border-color:var(--stone);color:#fff}
+/* 띠 · 표 · 카드 */
+.ticker{background:#fff;border-color:var(--line)}
+.ticker span{color:var(--soft)}
+.ivory{background:#ece5d8}
+.ivory .eyebrow{color:#7a6340}
+section+section{border-top:1px solid var(--line)}
+th{color:var(--soft);font-weight:500}
+td b{font-weight:600}
+.stat b,.tool .out b,.yout .big b{color:var(--ink)}
+.yout .big b{color:var(--stone)}
+.tool,.yld{background:#fff;border-color:#1c1b1912;box-shadow:var(--shadow)}
+.tabs button{color:var(--soft);border-color:#1c1b1926;background:#fff}
+.tabs button:hover{border-color:var(--ink);color:var(--ink)}
+.tabs button[aria-pressed=true]{color:#fff;background:var(--ink);border-color:var(--ink)}
+.q{border-color:#1c1b1955}
+.hbr i{background:#1c1b190d}
+.hbr em,.chart i{background:linear-gradient(#c9b48a,#8a7046)}
+.hbr.on em{background:var(--stone)}
+.chart i.gap{background:repeating-linear-gradient(45deg,#1c1b1914 0 4px,#0000 4px 8px)}
+.lst tr.fill:hover td,.lst tr.fill:focus td,.rank tr.pick td{background:#c9b48a1f}
+.star{color:#1c1b1940}
+input,select,textarea{border-bottom-color:#1c1b1955;color:var(--ink)}
+select option{background:#fff;color:var(--ink)}
+.pagehero input,.pagehero select{color:#fff}
+form.search{border-bottom-color:#ffffffaa}
+.ck input{accent-color:#8a7046}
+.sample{background:#c9b48a1a}
+/* 바닥글은 짙은 색으로 마감 */
+footer{background:#16161a;color:#a9a49b;border-top:0}
+footer .brand,footer b{color:#f3f0ea}
+/* 휴대폰 */
+@media(max-width:860px){
+ #side,body.scrolled #side,body:not([data-view=home]) #side{background:#fbf9f5f8!important}
+ #side .brand{color:var(--ink)}#side nav a{color:#1c1b19b0}#side nav a[aria-current=page]{color:var(--ink)}#side nav a small{color:#1c1b1980}#side .foot{color:var(--soft)}
+ body.scrolled #burger,body:not([data-view=home]) #burger{color:var(--ink);background:#fbf9f5e0;backdrop-filter:blur(10px);padding:10px 12px}
+ body.scrolled #burger span,body:not([data-view=home]) #burger span{color:var(--soft)}
+ .dock a{background:#fff;color:var(--ink);border-top:1px solid var(--line);font-weight:500}
+ .dock a:last-child{background:var(--ink);color:#fff}
+}
 </style>
 </head>
 <body data-view="home">
