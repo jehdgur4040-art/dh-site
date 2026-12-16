@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DH · 매물 글 작성기</title>
+<meta name="description" content="면적, 층, 특징을 넣으면 포털 광고 문구, 블로그 글, 인스타 문구를 한 번에 만들고 표시·광고 필수 항목과 과장 표현을 점검해 주는 DH 도구">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;500;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f4ee;--ink:#1c1b19;--soft:#5f5a52;--line:#1c1b191f;--card:#fff;--stone:#8a7046;--gold:#c9b48a;--ok:#3f6b4a;--warn:#a5532f;--shadow:0 1px 2px #1c1b190d,0 12px 40px -12px #1c1b1926}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.65 "Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em}
+a{color:inherit}
+h1,h2,h3{font-family:"Noto Serif KR",serif;font-weight:500;letter-spacing:-.02em;margin:0}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(18px,4vw,48px);background:#f7f4eeeb;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .brand{font:700 24px/1 "Noto Serif KR",serif;text-decoration:none;letter-spacing:.04em}
+.top nav{display:flex;gap:20px;font-size:13px;letter-spacing:.08em}
+.top nav a{text-decoration:none;color:var(--soft)}.top nav a:hover{color:var(--ink)}
+.hero{padding:clamp(48px,8vw,96px) clamp(18px,4vw,48px) 28px;max-width:1360px;margin:0 auto}
+.eyebrow{font-size:12px;letter-spacing:.24em;color:var(--stone);margin:0 0 14px}
+.hero h1{font-size:clamp(32px,4.6vw,56px);line-height:1.2}
+.hero p.lead{color:var(--soft);max-width:640px;margin:18px 0 0;font-size:16px}
+.notice{max-width:1360px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+.notice div{border:1px solid var(--stone);background:#fffdf8;color:#5b4a2e;padding:14px 18px;font-size:13.5px;line-height:1.7}
+.notice b{color:var(--stone)}
+.wrap{max-width:1360px;margin:0 auto;padding:28px clamp(18px,4vw,48px) 100px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,3vw,40px);align-items:start}
+.card{background:var(--card);border:1px solid #1c1b1912;box-shadow:var(--shadow);padding:clamp(20px,2.6vw,32px)}
+fieldset{border:0;padding:0;margin:0 0 28px}
+fieldset:last-of-type{margin-bottom:0}
+legend{font:500 18px/1.3 "Noto Serif KR",serif;padding:0;margin:0 0 14px;display:flex;gap:10px;align-items:baseline}
+legend small{font:400 12px "Noto Sans KR",sans-serif;color:var(--soft)}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.full{grid-column:1/-1}
+label{display:grid;gap:6px;font-size:12.5px;color:var(--soft)}
+label .req{color:var(--stone);font-size:9px;vertical-align:2px;margin-left:2px}
+input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:#fbfaf7;border:1px solid #1c1b1924;border-radius:0;padding:10px 12px;min-height:44px;width:100%}
+textarea{resize:vertical;min-height:84px;line-height:1.6}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:-1px;background:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.chips button{font:inherit;font-size:13.5px;border:1px solid #1c1b1924;background:#fbfaf7;color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button[aria-pressed=true]::before{content:"✓ ";}
+.unit{position:relative}.unit input{padding-right:44px}.unit em{position:absolute;right:12px;bottom:11px;font-style:normal;font-size:13px;color:var(--soft);pointer-events:none}
+.hint{font-size:12px;color:var(--soft);margin:6px 0 0}
+.out{position:sticky;top:78px;display:grid;gap:16px}
+.check{padding:20px 24px}
+.check h3{font-size:17px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.check h3 span{font:500 13px "Noto Sans KR",sans-serif;color:var(--soft)}
+.bar{height:6px;background:#1c1b1910;margin:12px 0 14px}.bar i{display:block;height:100%;background:var(--stone);transition:width .3s}
+.miss{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.miss li{font-size:12.5px;border:1px solid #1c1b1924;padding:3px 9px;color:var(--soft)}
+.miss li.ok{border-color:#3f6b4a55;color:var(--ok)}.miss li.ok::before{content:"✓ "}
+.miss li.no{border-color:#a5532f66;color:var(--warn);background:#a5532f08}
+.warns{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.warns li{font-size:13px;line-height:1.6;border-left:3px solid var(--warn);background:#a5532f0a;padding:8px 12px}
+.warns li b{color:var(--warn)}
+.warns li.info{border-color:var(--gold);background:#c9b48a14}.warns li.info b{color:var(--stone)}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:-4px 0 18px;gap:4px;overflow-x:auto}
+.tabs button{font:inherit;font-size:14px;background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;color:var(--soft);cursor:pointer;white-space:nowrap;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink);font-weight:500}
+.tone{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:12.5px;color:var(--soft);flex-wrap:wrap}
+.tone .seg button{padding:5px 12px;min-height:34px;font-size:12.5px}
+.doc{white-space:pre-wrap;font-size:14.5px;line-height:1.85;background:#fbfaf7;border:1px solid #1c1b1914;padding:18px 20px;max-height:58vh;overflow:auto;word-break:keep-all;overflow-wrap:anywhere}
+.doc .ttl{display:block;font:500 17px/1.5 "Noto Serif KR",serif;margin-bottom:10px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-size:12.5px;color:var(--soft);flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:10px 18px;min-height:44px;cursor:pointer}
+.btn.line{background:transparent;color:var(--ink)}
+.btn:hover{opacity:.88}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:10px 18px;font-size:14px;transition:.25s;pointer-events:none;z-index:20}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.law{max-width:1360px;margin:0 auto;padding:0 clamp(18px,4vw,48px) 90px}
+.law details{border-top:1px solid var(--line);padding:16px 0}
+.law summary{cursor:pointer;font:500 16px "Noto Serif KR",serif}
+.law p,.law li{font-size:13.5px;color:var(--soft);line-height:1.8}
+footer{background:#1c1b19;color:#d8d2c6;padding:40px clamp(18px,4vw,48px);font-size:12.5px;line-height:1.8}
+footer .w{max-width:1360px;margin:0 auto;display:flex;flex-wrap:wrap;gap:24px 60px}
+footer b{color:#fff;font-weight:500}
+@media(max-width:1020px){.wrap{grid-template-columns:minmax(0,1fr)}.out{position:static}.doc{max-height:none}}
+@media(max-width:560px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.top nav a.hm{display:none}}
+@media print{.top,.wrap>form,.check,.tabs,.tone,.meta,.notice,footer,.law{display:none!important}.wrap{display:block}.doc{max-height:none;border:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">DH</a>
+  <nav aria-label="바로가기"><a class="hm" href="index.html#home">HOME</a><a href="apt.html">MAP</a><a href="index.html#tools">TOOLS</a><a href="index.html#contact">CONTACT</a></nav>
+</header>
+
+<section class="hero">
+  <p class="eyebrow">TOOLS · LISTING WRITER</p>
+  <h1>매물 글, 한 번에 세 가지로</h1>
+  <p class="lead">면적, 층, 특징만 넣으면 포털 광고 문구, 블로그 글, 인스타 문구가 동시에 써져요. 쓰는 동안 표시·광고 필수 항목이 빠졌는지, 과장 표현이 들어갔는지도 바로 짚어 드려요.</p>
+</section>
+
+<div class="notice"><div><b>연습용 도구예요.</b> 공인중개사법상 중개대상물 표시·광고는 개업공인중개사만 할 수 있어요. 개설등록 전에는 문구 연습과 초안 저장용으로만 쓰고, 사무소 명칭·등록번호·대표자 성명은 등록 후 실제 정보로 채워 주세요. 입력한 내용은 이 기기에만 저장되고 어디에도 전송되지 않아요.</div></div>
+
+<main class="wrap">
+  <form class="card" id="f" autocomplete="off" onsubmit="return false">
+    <fieldset>
+      <legend>거래와 단지 <small><span class="req">●</span> 표시·광고 필수 항목</small></legend>
+      <div class="g">
+        <div class="full"><label><span class="lt">거래 형태 <span class="req">●</span></span></label><div class="seg" data-k="deal" style="margin-top:6px"><button type="button" data-v="매매">매매</button><button type="button" data-v="전세">전세</button><button type="button" data-v="월세">월세</button></div></div>
+        <label><span class="lt">매물 종류 <span class="req">●</span></span><select id="kind"><option>아파트</option><option>오피스텔</option><option>다가구주택</option><option>상가</option></select></label>
+        <label><span class="lt">단지·건물 이름</span><input id="apt" list="aptL" placeholder="예: 엘드수목토"></label>
+        <datalist id="aptL"></datalist>
+        <label class="full"><span class="lt">소재지 <span class="req">●</span></span><input id="addr" placeholder="예: 대전광역시 서구 도안동 1234"><span class="hint" style="margin:0">동·호수는 적지 않아도 돼요. 지번까지는 적는 게 원칙이에요.</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>가격</legend>
+      <div class="g">
+        <label class="unit" id="pL"><span id="pLt">매매가 <span class="req">●</span></span><input id="price" inputmode="numeric" placeholder="예: 72000"><em>만원</em></label>
+        <label class="unit" id="mL" hidden><span class="lt">월세 <span class="req">●</span></span><input id="monthly" inputmode="numeric" placeholder="예: 120"><em>만원</em></label>
+        <label class="unit"><span class="lt">관리비 (월 평균) <span class="req">●</span></span><input id="fee" inputmode="numeric" placeholder="예: 25"><em>만원</em></label>
+      </div>
+      <p class="hint" id="pHint">가격은 하나만 적어요. "7억~7억 5천"처럼 범위로 쓰면 안 돼요.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>면적 · 층 · 구조</legend>
+      <div class="g g3">
+        <label class="unit"><span class="lt">전용면적 <span class="req">●</span></span><input id="area" inputmode="decimal" placeholder="84.97"><em>㎡</em></label>
+        <label class="unit"><span class="lt">공급면적</span><input id="sup" inputmode="decimal" placeholder="선택"><em>㎡</em></label>
+        <label><span class="lt">타입</span><input id="type" placeholder="예: 84A"></label>
+        <label class="unit"><span class="lt">해당 층 <span class="req">●</span></span><input id="floor" inputmode="numeric" placeholder="12"><em>층</em></label>
+        <label class="unit"><span class="lt">총 층수 <span class="req">●</span></span><input id="tfloor" inputmode="numeric" placeholder="25"><em>층</em></label>
+        <label><span class="lt">층 표시</span><select id="fmode"><option value="num">숫자로 (12층)</option><option value="lvl">저·중·고층으로</option></select></label>
+        <label class="unit"><span class="lt">방 <span class="req">●</span></span><input id="rooms" inputmode="numeric" placeholder="3"><em>개</em></label>
+        <label class="unit"><span class="lt">욕실 <span class="req">●</span></span><input id="baths" inputmode="numeric" placeholder="2"><em>개</em></label>
+        <label class="unit"><span class="lt">주차 (세대당) <span class="req">●</span></span><input id="park" inputmode="decimal" placeholder="1.3"><em>대</em></label>
+        <label><span class="lt">방향 <span class="req">●</span></span><select id="dir"><option value="">선택</option><option>남향</option><option>남동향</option><option>남서향</option><option>동향</option><option>서향</option><option>북향</option><option>북동향</option><option>북서향</option></select></label>
+        <label><span class="lt">방향 기준 <span class="req">●</span></span><select id="dirB"><option>거실</option><option>안방</option><option>주된 출입구</option></select></label>
+        <label><span class="lt">구조</span><select id="form"><option value="">선택</option><option>판상형</option><option>타워형</option><option>복층</option></select></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>날짜</legend>
+      <div class="g">
+        <label><span class="lt">사용승인일 <span class="req">●</span></span><input id="built" placeholder="예: 2010.11 또는 2010-11-30"></label>
+        <label><span class="lt">입주 가능일 <span class="req">●</span></span><input id="move" placeholder="예: 즉시 입주, 2027.03 이후 협의"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>특징 <small>눌러서 고르세요</small></legend>
+      <div class="chips" id="feat"></div>
+      <div class="g" style="margin-top:12px">
+        <label><span class="lt">수리 상태</span><select id="fix"><option value="">선택 안 함</option><option value="base">입주 때 그대로 (기본)</option><option value="part">부분 수리</option><option value="full">올 수리</option></select></label>
+        <label><span class="lt">수리 시기·내용</span><input id="fixD" placeholder="예: 2024년 주방·욕실"></label>
+        <label class="full"><span class="lt">직접 쓰는 특징 <small>(한 줄에 하나)</small></span><textarea id="memo" placeholder="예:&#10;거실 창으로 목원대 쪽 산이 보여요&#10;초등학교까지 걸어서 5분"></textarea></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>사무소 정보 <small>개설등록 후 채우기</small></legend>
+      <div class="g">
+        <label><span class="lt">중개사무소 명칭</span><input id="oName" placeholder="개설등록 후 기재"></label>
+        <label><span class="lt">대표 공인중개사 성명</span><input id="oCeo" placeholder="개설등록 후 기재"></label>
+        <label><span class="lt">등록번호</span><input id="oNo" placeholder="개설등록 후 기재"></label>
+        <label><span class="lt">연락처</span><input id="oTel" placeholder="개설등록 후 기재"></label>
+        <label class="full"><span class="lt">사무소 소재지</span><input id="oAddr" placeholder="개설등록 후 기재"></label>
+      </div>
+      <p class="hint">비워 두면 글에 "개설등록 후 기재"로 들어가요. 등록 전에 지어낸 번호를 넣지 마세요.</p>
+      <p style="margin-top:20px" class="acts"><button class="btn line" type="button" id="ex">예시로 채워 보기</button><button class="btn line" type="button" id="clr">새로 쓰기</button></p>
+    </fieldset>
+  </form>
+
+  <div class="out">
+    <section class="card check" aria-live="polite">
+      <h3>표시·광고 점검 <span id="score"></span></h3>
+      <div class="bar"><i id="barI" style="width:0"></i></div>
+      <ul class="miss" id="miss"></ul>
+      <ul class="warns" id="warns"></ul>
+    </section>
+
+    <section class="card">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-t="ad" aria-selected="true">포털 광고</button>
+        <button role="tab" data-t="blog" aria-selected="false">블로그 글</button>
+        <button role="tab" data-t="insta" aria-selected="false">인스타 문구</button>
+      </div>
+      <div class="tone">말투 <div class="seg" data-k="tone"><button type="button" data-v="plain">담백하게</button><button type="button" data-v="warm">따뜻하게</button><button type="button" data-v="pro">전문가답게</button></div></div>
+      <div class="doc" id="doc"></div>
+      <div class="meta"><span id="cnt"></span><span class="acts"><button class="btn line" type="button" id="re">다른 표현으로</button><button class="btn" type="button" id="cp">복사하기</button></span></div>
+    </section>
+  </div>
+</main>
+
+<section class="law">
+  <details>
+    <summary>이 도구가 확인하는 규정</summary>
+    <ul>
+      <li><b>광고 주체</b>: 중개대상물 표시·광고는 개업공인중개사만 할 수 있어요 (공인중개사법 제18조의2).</li>
+      <li><b>사무소 표시</b>: 중개사무소 명칭, 소재지, 연락처, 등록번호, 개업공인중개사 성명을 적어야 해요.</li>
+      <li><b>인터넷 광고 추가 항목</b>: 소재지, 면적, 가격, 매물 종류, 거래 형태, 총 층수, 해당 층(저·중·고층 표시 가능), 입주 가능일, 방·욕실 수, 사용승인일, 주차대수, 관리비, 방향(기준과 함께). 블로그와 인스타 같은 SNS 글도 인터넷 광고에 들어가요.</li>
+      <li><b>가격</b>: 하나의 가격으로 표시해요. 범위로 쓰거나 "~부터"처럼 쓰면 안 돼요.</li>
+      <li><b>면적 단위</b>: ㎡로 적어요. "평"은 법정 단위가 아니라서 이 도구는 쓰지 않아요.</li>
+      <li><b>부당한 표시·광고 금지</b>: 없는 매물, 거래할 수 없는 매물, 사실과 다르거나 부풀린 표현, 중요한 사실을 빼거나 축소하는 것. "최저가", "100% 시세차익" 같은 말은 근거 없이 쓰면 위반이 될 수 있어요.</li>
+    </ul>
+    <p>세부 내용은 국토교통부 고시 「중개대상물의 표시·광고 명시사항 세부기준」을 따르며, 고시가 바뀌면 이 도구도 고쳐야 해요. 실제 광고 전에는 최신 고시를 한 번 더 확인해 주세요.</p>
+  </details>
+</section>
+
+<footer><div class="w">
+  <div><b>DH</b><br>대전 서구 도안동 · 개업 준비 중</div>
+  <div><b>사무소 정보</b><br>대표 공인중개사 · 개설등록 후 기재<br>등록번호 · 개설등록 후 기재</div>
+  <div><b>실거래 참고</b><br>국토교통부 실거래가 공개시스템(공공데이터포털)</div>
+</div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const KEY = "dh-writer";
+const won = m => { m = Math.round(m); const e = Math.floor(m / 10000), r = m % 10000; return e ? `${e}억${r ? " " + r.toLocaleString() : ""}` + (r ? "만원" : "원") : `${r.toLocaleString()}만원`; };
+const num = v => { const n = parseFloat(String(v || "").replace(/[^0-9.]/g, "")); return isFinite(n) ? n : null; };
+const pick = (arr, i) => arr[((i % arr.length) + arr.length) % arr.length];
+
+// ---------- 특징 칩 ----------
+const FEATS = [
+  ["확장", "발코니 확장", ["발코니 확장이 되어 있어 거실과 방을 넓게 쓸 수 있어요", "확장형이라 같은 면적보다 실사용 공간이 넉넉해요"]],
+  ["뷰공원", "공원 조망", ["창밖으로 공원 녹지가 보여요", "거실에서 공원 쪽 초록이 내다보여요"]],
+  ["뷰천", "갑천·호수 조망", ["창밖으로 물길이 보이는 조망이에요", "거실에서 갑천·호수 쪽 풍경이 보여요"]],
+  ["앞트임", "앞이 트인 동", ["앞 동에 가리지 않아 시야가 트여 있어요", "앞이 막히지 않아 채광이 좋아요"]],
+  ["초교", "초등학교 가까움", ["초등학교가 가까워 아이 키우기 좋아요", "아이 걸음으로 초등학교 다니기 편한 거리예요"]],
+  ["상권", "상가·마트 가까움", ["생활 상권과 마트가 가까워요", "장보기와 생활 편의시설 이용이 편해요"]],
+  ["붙박이", "붙박이장", ["붙박이장이 있어 수납이 넉넉해요"]],
+  ["시스템", "시스템 에어컨", ["시스템 에어컨이 설치되어 있어요"]],
+  ["중문", "현관 중문", ["현관 중문이 있어 소음과 외풍을 줄여 줘요"]],
+  ["반려", "반려동물 협의 가능", ["반려동물은 집주인과 협의할 수 있어요"]],
+  ["엘베", "엘리베이터 바로 앞", ["엘리베이터와 가까운 라인이에요"]],
+  ["대출", "대출 협의 가능", ["대출은 은행 심사에 따라 달라지니 상담 때 함께 확인해 드려요"]],
+];
+const chipBox = $("#feat");
+chipBox.innerHTML = FEATS.map(([k, t]) => `<button type="button" data-v="${k}" aria-pressed="false">${t}</button>`).join("");
+
+// ---------- 상태 ----------
+const IDS = ["kind","apt","addr","price","monthly","fee","area","sup","type","floor","tfloor","fmode","rooms","baths","park","dir","dirB","form","built","move","fix","fixD","memo","oName","oCeo","oNo","oTel","oAddr"];
+let S = { deal: "매매", tone: "plain", feats: [], tab: "ad", seed: 0 };
+let trades = [];
+
+function read() { const o = { ...S }; for (const id of IDS) o[id] = $("#" + id).value.trim(); return o; }
+function save() { try { const o = read(); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+function load() {
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (!o) return;
+    for (const id of IDS) if (o[id] != null) $("#" + id).value = o[id];
+    for (const k of ["deal", "tone", "feats", "tab"]) if (o[k] != null) S[k] = o[k];
+  } catch (e) {}
+}
+
+function syncUI() {
+  $$(".seg").forEach(g => g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", S[g.dataset.k] === b.dataset.v)));
+  chipBox.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", S.feats.includes(b.dataset.v)));
+  $$(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === S.tab));
+  $("#pLt").innerHTML = ({ 매매: "매매가", 전세: "전세 보증금", 월세: "월세 보증금" })[S.deal] + ' <span class="req">●</span>';
+  $("#mL").hidden = S.deal !== "월세";
+}
+
+// ---------- 표현 ----------
+const lvl = (f, t) => { if (!f || !t) return ""; const r = f / t; return f === t ? "고층" : r <= 1 / 3 ? "저층" : r <= 2 / 3 ? "중층" : "고층"; };
+function floorTxt(o) {
+  const f = num(o.floor), t = num(o.tfloor);
+  if (!f && !t) return "";
+  const fl = o.fmode === "lvl" ? lvl(f, t) || (f ? f + "층" : "") : (f ? f + "층" : "");
+  return t ? `${fl}${fl ? " / " : ""}총 ${t}층` : fl;
+}
+function priceTxt(o) {
+  const p = num(o.price), m = num(o.monthly);
+  if (!p) return "";
+  if (o.deal === "월세") return `보증금 ${won(p)} / 월 ${m ? m.toLocaleString() + "만원" : "?"}`;
+  return (o.deal === "전세" ? "전세 " : "매매 ") + won(p);
+}
+const areaTxt = o => { const a = num(o.area); if (!a) return ""; const s = num(o.sup); return `전용 ${a.toFixed(2).replace(/\.?0+$/, "")}㎡` + (s ? ` (공급 ${s.toFixed(2).replace(/\.?0+$/, "")}㎡)` : ""); };
+const dirTxt = o => o.dir ? `${o.dir} (${o.dirB} 기준)` : "";
+const feeTxt = o => { const f = num(o.fee); return f ? `월 평균 약 ${f}만원` : ""; };
+const office = o => [
+  `중개사무소: ${o.oName || "개설등록 후 기재"}`,
+  `대표 공인중개사: ${o.oCeo || "개설등록 후 기재"}`,
+  `등록번호: ${o.oNo || "개설등록 후 기재"}`,
+  `소재지: ${o.oAddr || "개설등록 후 기재"}`,
+  `연락처: ${o.oTel || "개설등록 후 기재"}`,
+].join("\n");
+const sq = a => a.toFixed(2).replace(/\.?0+$/, "");
+const dong = o => { const m = (o.addr || "").match(/([가-힣0-9]+동)(?=\s|$)/); return m ? m[1] : "도안동"; };
+
+function featLines(o) {
+  const out = [];
+  for (const k of o.feats) { const f = FEATS.find(x => x[0] === k); if (f) out.push(pick(f[2], o.seed)); }
+  if (o.fix === "full") out.push(`올 수리된 집이에요${o.fixD ? ` (${o.fixD})` : ""}`);
+  else if (o.fix === "part") out.push(`부분 수리가 되어 있어요${o.fixD ? ` (${o.fixD})` : ""}`);
+  else if (o.fix === "base") out.push("입주 때 상태 그대로라 원하는 대로 고쳐 쓰기 좋아요");
+  const f = num(o.floor), t = num(o.tfloor);
+  if (f && t && f === t) out.push("꼭대기 층이라 위층 소음 걱정이 적어요");
+  if (o.form === "판상형") out.push("판상형 구조라 앞뒤로 바람이 잘 통해요");
+  if (/^남/.test(o.dir)) out.push(`${o.dirB} 기준 ${o.dir}이라 햇빛이 잘 들어요`);
+  for (const l of (o.memo || "").split(/\n/).map(s => s.replace(/^[-•·*\s]+/, "").trim()).filter(Boolean)) out.push(l);
+  return out;
+}
+
+function facts(o) {
+  return [
+    ["소재지", o.addr], ["종류", o.kind], ["거래 형태", o.deal], ["가격", priceTxt(o)], ["관리비", feeTxt(o)],
+    ["면적", areaTxt(o) + (o.type ? ` · ${o.type} 타입` : "")], ["층", floorTxt(o)],
+    ["방 / 욕실", o.rooms || o.baths ? `방 ${o.rooms || "?"}개 / 욕실 ${o.baths || "?"}개` : ""],
+    ["방향", dirTxt(o)], ["주차", o.park ? `세대당 ${o.park}대` : ""], ["사용승인일", o.built], ["입주 가능일", o.move],
+  ];
+}
+const factBlock = o => facts(o).map(([k, v]) => `· ${k}: ${v || "(입력 필요)"}`).join("\n");
+
+// 같은 단지·비슷한 면적 실거래
+function nearTrades(o) {
+  const a = num(o.area); if (!o.apt || !a) return [];
+  const n = o.apt.replace(/\s/g, "");
+  return trades.filter(t => t.apt.replace(/\s/g, "").includes(n) || n.includes(t.apt.replace(/\s/g, "")))
+    .filter(t => Math.abs(t.area - a) < 3).sort((x, y) => y.date.localeCompare(x.date)).slice(0, 3);
+}
+
+const TONE = {
+  plain: { hi: "", end: "자세한 내용은 문의 주세요.", blogEnd: "직접 보시면 사진보다 더 잘 보이는 집이에요. 방문 일정은 편하게 문의 주세요." },
+  warm: { hi: "안녕하세요, DH예요. ", end: "궁금한 점은 편하게 물어봐 주세요. 천천히 함께 보러 가요.", blogEnd: "사진으로 다 담기 어려운 집이라, 한 번 같이 보러 가시면 좋겠어요. 언제든 편하게 연락 주세요." },
+  pro: { hi: "", end: "권리관계와 실거래 흐름까지 함께 설명드립니다.", blogEnd: "계약 전 등기부등본 권리관계와 같은 평형 최근 실거래를 함께 검토해 드립니다. 상담을 원하시면 연락 주세요." },
+};
+
+function headline(o) {
+  const parts = [];
+  const lead = pick(featHeads(o), o.seed);
+  if (lead) parts.push(lead);
+  const a = num(o.area); if (a) parts.push(`전용 ${sq(a)}㎡`);
+  if (o.apt) parts.unshift(o.apt);
+  const p = priceTxt(o); if (p) parts.push(p.replace(/^매매 |^전세 /, (o.deal === "전세" ? "전세 " : "")));
+  return parts.join(" · ").slice(0, 60);
+}
+function featHeads(o) {
+  const h = [];
+  if (o.feats.includes("뷰천")) h.push("물길 조망");
+  if (o.feats.includes("뷰공원")) h.push("공원 조망");
+  if (o.feats.includes("앞트임")) h.push("앞이 트인 동");
+  if (o.fix === "full") h.push("올 수리");
+  if (o.feats.includes("확장")) h.push("확장형");
+  if (/^남/.test(o.dir)) h.push(o.dir);
+  if (/즉시/.test(o.move)) h.push("즉시 입주");
+  return h.length ? h : [""];
+}
+
+function genAd(o) {
+  const t = TONE[o.tone], fl = featLines(o);
+  const title = headline(o);
+  let body = "";
+  body += `${t.hi}${o.apt ? o.apt + " " : ""}${o.kind} ${o.deal} 매물이에요.\n\n`;
+  body += factBlock(o) + "\n";
+  if (fl.length) body += "\n[이 집의 특징]\n" + fl.map(l => "· " + l).join("\n") + "\n";
+  body += `\n${t.end}\n\n${office(o)}`;
+  return { title, body };
+}
+
+function genBlog(o) {
+  const t = TONE[o.tone], fl = featLines(o), nt = nearTrades(o), a = num(o.area);
+  const title = `[${dong(o)} ${o.kind}] ${o.apt ? o.apt + " " : ""}${a ? "전용 " + sq(a) + "㎡ " : ""}${o.deal}${featHeads(o)[0] ? " · " + pick(featHeads(o), o.seed) : ""}`;
+  const intro = {
+    plain: `${dong(o)}${o.apt ? " " + o.apt : ""}${a ? " 전용 " + sq(a) + "㎡" : ""} ${o.deal} 매물을 소개합니다.`,
+    warm: `안녕하세요, DH예요. 오늘은 ${dong(o)}${o.apt ? "에 있는 " + o.apt : ""}${a ? " 전용 " + sq(a) + "㎡" : ""} 집을 소개해 드릴게요. 직접 가 보고 좋았던 점을 솔직하게 적어 볼게요.`,
+    pro: `${dong(o)}${o.apt ? " " + o.apt : ""}${a ? " 전용 " + sq(a) + "㎡" : ""} ${o.deal} 매물의 기본 정보와 특징, 같은 평형 최근 실거래를 정리했습니다.`,
+  }[o.tone];
+  let b = intro + "\n\n";
+  b += "■ 기본 정보\n" + factBlock(o) + "\n\n";
+  if (fl.length) {
+    b += "■ 이 집이 좋은 이유\n";
+    fl.forEach((l, i) => { b += `${i + 1}. ${l}\n`; });
+    b += "\n";
+  }
+  if (o.rooms || o.form) {
+    b += "■ 구조\n";
+    b += `${o.form ? o.form + " 구조에 " : ""}방 ${o.rooms || "?"}개, 욕실 ${o.baths || "?"}개예요.`;
+    if (o.type) b += ` ${o.type} 타입이에요.`;
+    b += "\n\n";
+  }
+  if (nt.length) {
+    b += "■ 같은 평형 최근 실거래 (참고)\n";
+    nt.forEach(x => { b += `· ${x.date.slice(0, 7).replace("-", ".")} ${won(x.price)} (${x.floor}층, 전용 ${x.area.toFixed(2)}㎡)\n`; });
+    b += "출처: 국토교통부 실거래가 공개시스템. 같은 평형이라도 층·향·수리 상태에 따라 가격이 달라요.\n\n";
+  }
+  if (/엘드수목토|수목토/.test(o.apt)) b += "■ 3D로 미리 보기\nDH 사이트에서 이 단지 구조를 3D로 둘러볼 수 있어요. (실제 도면과 다를 수 있는 예시 구조예요)\n\n";
+  b += t.blogEnd + "\n\n────────\n" + office(o);
+  return { title, body: b };
+}
+
+function genInsta(o) {
+  const fl = featLines(o), a = num(o.area);
+  const em = ["🏡", "☀️", "🌿", "🪟", "🛋️", "📍", "🔑"];
+  const hook = {
+    plain: `${dong(o)}${o.apt ? " " + o.apt : ""} ${a ? "전용 " + sq(a) + "㎡ " : ""}${o.deal}`,
+    warm: `이 집, 창문 열면 기분 좋아지는 집이에요 ${pick(["☀️", "🌿", "🏡"], o.seed)}`,
+    pro: `[${o.deal}] ${o.apt || dong(o)} ${a ? "전용 " + sq(a) + "㎡" : ""}`.trim(),
+  }[o.tone];
+  let b = hook + "\n\n";
+  fl.slice(0, 5).forEach((l, i) => { b += `${em[(i + o.seed) % em.length]} ${l}\n`; });
+  if (fl.length) b += "\n";
+  b += facts(o).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join("\n") || "(기본 정보를 입력해 주세요)";
+  const miss = facts(o).filter(([, v]) => !v).map(([k]) => k);
+  if (miss.length) b += `\n(입력 필요: ${miss.join(", ")})`;
+  b += "\n\n상담은 프로필 링크에서 💬\n\n" + office(o).replace(/\n/g, " | ");
+  const tags = new Set(["대전부동산", "대전아파트", "서구아파트", dong(o) + "아파트", "도안신도시"]);
+  if (o.apt) tags.add(o.apt.replace(/\s/g, ""));
+  if (a) tags.add(Math.floor(a) + "타입");
+  tags.add(dong(o) + o.deal);
+  if (o.kind !== "아파트") { tags.delete("대전아파트"); tags.delete("서구아파트"); tags.delete(dong(o) + "아파트"); tags.add("대전" + o.kind.replace("주택", "")); }
+  if (o.fix === "full") tags.add("올수리");
+  if (o.feats.includes("뷰공원")) tags.add("공원뷰");
+  if (o.feats.includes("뷰천")) tags.add("갑천뷰");
+  b += "\n\n" + [...tags].map(t => "#" + t).join(" ");
+  return { title: "", body: b };
+}
+
+// ---------- 점검 ----------
+const BAD = [
+  [/최저가|최저\s*가격/, "최저가", "다른 매물과 비교한 근거가 없으면 과장 광고가 될 수 있어요. \"같은 평형 최근 실거래보다 낮은 가격\"처럼 사실로 바꿔 써 보세요."],
+  [/최고|최상|최강|최초|유일|독보적|넘버원|No\.?\s*1/i, "최고·유일 같은 최상급 표현", "객관적 근거가 없으면 부풀린 광고로 볼 수 있어요."],
+  [/100\s*%|무조건|반드시|틀림없/, "100%·무조건", "결과를 장담하는 표현은 쓰지 않는 게 좋아요."],
+  [/보장|확정|시세\s*차익|투자\s*가치|오를|상승\s*예정|프리미엄\s*확/, "수익 보장·시세 상승", "앞으로의 가격이나 수익을 약속하는 표현은 위반 소지가 커요."],
+  [/급매/, "급매", "실제로 시세보다 낮은 가격일 때만 쓰세요. 근거 없는 급매 표시는 허위·과장 광고가 될 수 있어요."],
+  [/로얄\s*층|RR/, "로얄층", "기준이 사람마다 달라서, 실제 층수나 저·중·고층으로 적는 편이 안전해요."],
+  [/역세권|초역세권/, "역세권", "실제 역 이름과 걸어서 몇 분인지 함께 적어 주세요."],
+  [/\d+\s*평(?![가-힣])|평형/, "평 단위", "면적은 ㎡로 적어야 해요. 평은 법정 단위가 아니에요."],
+];
+const RANGE = /\d\s*[~∼]\s*\d|[억만]\s*원?\s*부터|가격\s*협의|이상\s*협의/;
+function check(o) {
+  const items = facts(o).map(([k, v]) => [k, !!v]);
+  if (o.deal === "월세" && !num(o.monthly)) items.find(x => x[0] === "가격")[1] = false;
+  const ok = items.filter(x => x[1]).length;
+  $("#score").textContent = `필수 항목 ${ok} / ${items.length}`;
+  $("#barI").style.width = (ok / items.length * 100) + "%";
+  $("#miss").innerHTML = items.map(([k, v]) => `<li class="${v ? "ok" : "no"}">${k}</li>`).join("");
+  const w = [];
+  const txt = [o.memo, o.fixD, o.apt, o.move, o.price, o.built].join("\n");
+  for (const [re, name, why] of BAD) if (re.test(txt)) w.push(`<li><b>${name}</b> · ${why}</li>`);
+  if (RANGE.test(o.price + "\n" + o.memo)) w.push(`<li><b>범위 가격</b> · 가격은 하나로 적어야 해요. "7억~7억 5천", "~부터" 같은 표시는 안 돼요.</li>`);
+  if (o.price && /[^0-9,\s]/.test(o.price)) w.push(`<li><b>가격 칸</b> · 숫자만 만원 단위로 넣어 주세요. 예: 72000</li>`);
+  const f = num(o.floor), t = num(o.tfloor);
+  if (f && t && f > t) w.push(`<li><b>층수</b> · 해당 층이 총 층수보다 높아요.</li>`);
+  const a = num(o.area), s = num(o.sup);
+  if (a && s && s < a) w.push(`<li><b>면적</b> · 공급면적은 전용면적보다 커야 해요.</li>`);
+  if (!o.oNo || !o.oName || !o.oCeo) w.push(`<li class="info"><b>사무소 정보</b> · 개설등록 전이라 "개설등록 후 기재"로 들어가요. 이 상태로는 실제 광고에 올릴 수 없어요.</li>`);
+  w.push(`<li class="info"><b>올리기 전 확인</b> · 실제로 거래할 수 있는 매물인지, 집주인의 광고 동의와 등기부 내용을 확인했는지 체크해 주세요. 계약된 매물은 바로 내려야 해요.</li>`);
+  $("#warns").innerHTML = w.join("");
+}
+
+// ---------- 렌더 ----------
+let cur = { title: "", body: "" };
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function render() {
+  syncUI();
+  const o = read();
+  cur = ({ ad: genAd, blog: genBlog, insta: genInsta })[S.tab](o);
+  $("#doc").innerHTML = (cur.title ? `<span class="ttl">${esc(cur.title)}</span>` : "") + esc(cur.body);
+  const n = (cur.title ? cur.title + "\n" : "").length + cur.body.length;
+  $("#cnt").textContent = S.tab === "ad" ? `제목 ${cur.title.length}자 · 본문 ${cur.body.length}자` : S.tab === "insta" ? `${n}자 · 인스타 캡션은 2,200자까지` : `${n}자`;
+  check(o);
+  save();
+}
+
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1600); }
+
+// ---------- 이벤트 ----------
+$("#f").addEventListener("input", render);
+$("#f").addEventListener("change", render);
+$$(".seg").forEach(g => g.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[g.dataset.k] = b.dataset.v; render(); }));
+chipBox.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.v; S.feats = S.feats.includes(k) ? S.feats.filter(x => x !== k) : [...S.feats, k]; render(); });
+$$(".tabs button").forEach(b => b.addEventListener("click", () => { S.tab = b.dataset.t; render(); }));
+$("#re").addEventListener("click", () => { S.seed++; render(); toast("표현을 바꿨어요"); });
+$("#cp").addEventListener("click", async () => {
+  const text = (cur.title ? cur.title + "\n\n" : "") + cur.body;
+  try { await navigator.clipboard.writeText(text); toast("복사했어요"); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($("#doc")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("글을 선택했어요. 길게 눌러 복사하세요"); }
+});
+$("#clr").addEventListener("click", () => { for (const id of IDS) { const el = $("#" + id); el.value = el.tagName === "SELECT" ? el.options[0].value : ""; } S = { ...S, deal: "매매", feats: [], seed: 0 }; render(); toast("새로 쓰기"); });
+$("#ex").addEventListener("click", () => {
+  const v = { kind: "아파트", apt: "엘드수목토", addr: "대전광역시 서구 도안동 (지번 입력)", price: "", fee: "24", area: "84.95", sup: "", type: "84A", floor: "12", tfloor: "20", fmode: "num", rooms: "3", baths: "2", park: "1.3", dir: "남향", dirB: "거실", form: "판상형", built: "2010.11", move: "즉시 입주", fix: "part", fixD: "2024년 주방·욕실", memo: "거실 창으로 산이 보여요\n단지 안 놀이터가 가까워요" };
+  const nt = trades.filter(t => /수목토/.test(t.apt) && Math.abs(t.area - 84.95) < 3).sort((a, b) => b.date.localeCompare(a.date))[0];
+  v.price = nt ? String(nt.price) : "50000";
+  for (const k in v) $("#" + k).value = v[k];
+  S.deal = "매매"; S.feats = ["확장", "앞트임", "초교"];
+  render(); toast("예시예요. 실제 매물 정보로 바꿔 주세요");
+});
+
+load(); syncUI(); render();
+fetch("data/trades.json").then(r => r.json()).then(d => {
+  trades = d.trades || [];
+  $("#aptL").innerHTML = [...new Set(trades.map(t => t.apt))].sort().map(a => `<option value="${esc(a)}">`).join("");
+  render();
+}).catch(() => {});
+}
+</script>
+</body>
+</html>
