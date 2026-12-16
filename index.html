@@ -938,29 +938,62 @@ box.addEventListener("change", e => { const i = e.target.dataset.i; if (i == nul
 document.getElementById("ckR").onclick = () => { st = {}; try { localStorage.removeItem("dh-check"); } catch {} draw(); };
 }
 
-// ===== 배경음악: 페이지가 직접 연주하는 잔잔한 라운지 피아노 (3D 투어와 같은 방식, 외부 음원 없음) =====
+// ===== 배경음악: 페이지가 직접 연주하는 잔잔한 재즈 트리오 (일렉 피아노·콘트라베이스·브러시 드럼·비브라폰, 외부 음원 없음) =====
 {
-const music=(()=>{let ctx=null,master,bus,timer=null,on=false,next=0,bar=0;
+const music=(()=>{let ctx=null,master,bus,verb,noise,timer=null,on=false,next=0,bar=0,last=72;
  const hz=n=>440*2**((n-69)/12);
- const PROG=[[48,55,59,62,64],[45,52,55,59,60],[41,48,52,57,64],[43,50,53,57,62]]; // Cmaj9, Am9, Fmaj7, G7sus 느낌
- const BAR=60/64*4;
- function impulse(sec){const len=ctx.sampleRate*sec,b=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}return b}
- function init(){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=0;bus=ctx.createGain();
-  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;const rev=ctx.createConvolver();rev.buffer=impulse(3.8);
-  const wet=ctx.createGain();wet.gain.value=.5;const dry=ctx.createGain();dry.gain.value=.65;
-  bus.connect(lp);lp.connect(dry);lp.connect(rev);rev.connect(wet);dry.connect(master);wet.connect(master);master.connect(ctx.destination)}
- function tone(f,t,dur,peak,type,att,rel){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.setTargetAtTime(0,t+Math.max(att,dur-rel),rel/3);o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+rel*2)}
- function pad(ch,t,dur){for(const n of ch.slice(1)){tone(hz(n),t,dur,.018,'sine',2.2,2.5);tone(hz(n)*1.003,t,dur,.008,'triangle',2.6,2.5)}tone(hz(ch[0]-12),t,dur,.05,'sine',1.2,2)}
- function keys(n,t,v=.05){tone(hz(n),t,2.6,v,'triangle',.008,2.4);tone(hz(n)*2,t,1.2,v*.18,'sine',.005,1)}
- function schedule(){while(next<ctx.currentTime+1.5){const ch=PROG[Math.floor(bar/2)%PROG.length];if(bar%2===0)pad(ch,next,BAR*2+1);
-   const tones=ch.slice(1).map(n=>n+12).concat(ch.slice(2,4).map(n=>n+24));const k=3+Math.floor(Math.random()*3);const used=new Set();
-   for(let i=0;i<k;i++){let s=Math.floor(Math.random()*8);if(used.has(s))continue;used.add(s);keys(tones[Math.floor(Math.random()*tones.length)],next+s*BAR/8,.035+Math.random()*.025)}
-   next+=BAR;bar++}}
+ const BEAT=60/72, SW=BEAT*2/3; // 느린 스윙 72bpm, 뒷박은 3연음 위치
+ // [베이스 근음, 3도(3=단조 4=장조), 왼손 보이싱] : Dm9 G13 Cmaj9 A7b9 | Fmaj9 Fm9 Em9 A7b9
+ const PROG=[[38,3,[53,57,60,64]],[43,4,[53,59,64,69]],[36,4,[52,55,59,62]],[45,4,[55,58,61,65]],
+             [41,4,[52,55,57,60]],[41,3,[56,60,63,67]],[40,3,[55,59,62,66]],[45,4,[55,58,61,65]]];
+ const COMP=[[[0,3.6]],[[SW/BEAT,.9],[2,1.6]],[[1+SW/BEAT,.8],[3,.9]],[[0,1.2],[2+SW/BEAT,1.2]],[[1,.9],[3+SW/BEAT,.7]]];
+ function impulse(sec){const len=ctx.sampleRate*sec,b=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**4}return b}
+ function init(c){ctx=c||new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=c?1:0;bus=ctx.createGain();
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;
+  verb=ctx.createConvolver();verb.buffer=impulse(2.4);const wet=ctx.createGain();wet.gain.value=.32;
+  bus.connect(lp);lp.connect(comp);lp.connect(verb);verb.connect(wet);wet.connect(comp);comp.connect(master);master.connect(ctx.destination);
+  noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const env=(g,t,peak,att,dec)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.setTargetAtTime(0,t+att,dec)};
+ // 일렉 피아노(로즈 느낌): FM으로 살짝 종소리 섞인 따뜻한 음
+ function ep(n,t,dur,v){const f=hz(n),o=ctx.createOscillator(),m=ctx.createOscillator(),mg=ctx.createGain(),g=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;
+  o.frequency.value=f;m.frequency.value=f;mg.gain.setValueAtTime(f*1.6,t);mg.gain.setTargetAtTime(f*.25,t,.12);m.connect(mg);mg.connect(o.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.setTargetAtTime(v*.55,t+.006,.35);g.gain.setTargetAtTime(0,t+dur,.18);
+  o.connect(g);if(pan){pan.pan.value=(n-60)/40;g.connect(pan);pan.connect(bus)}else g.connect(bus);o.start(t);m.start(t);o.stop(t+dur+1);m.stop(t+dur+1)}
+ // 콘트라베이스: 손가락으로 튕긴 짧은 저음
+ function bass(n,t,v=.2){const f=hz(n),o=ctx.createOscillator(),o2=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
+  o.type='triangle';o.frequency.setValueAtTime(f*1.01,t);o.frequency.exponentialRampToValueAtTime(f,t+.06);o2.frequency.value=f;
+  lp.type='lowpass';lp.frequency.setValueAtTime(900,t);lp.frequency.setTargetAtTime(320,t,.12);env(g,t,v,.008,.32);
+  o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(bus);o.start(t);o2.start(t);o.stop(t+2);o2.stop(t+2)}
+ function hiss(t,v,f,q,att,dec,len){const s=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;
+  bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;env(g,t,v,att,dec);s.connect(bp);bp.connect(g);g.connect(bus);s.start(t,Math.random());s.stop(t+len)}
+ const ride=(t,v)=>{hiss(t,v,7600,1.2,.002,.11,.7);hiss(t,v*.5,5200,6,.002,.25,.9)};
+ const brush=(t,v)=>hiss(t,v,2800,.7,.05,.09,.5);
+ // 비브라폰: 가끔 나오는 짧은 멜로디
+ function vib(n,t,v){const f=hz(n),o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),tr=ctx.createOscillator(),tg=ctx.createGain();
+  o.frequency.value=f;o2.frequency.value=f*4;const g2=ctx.createGain();g2.gain.value=.12;env(g,t,v,.004,.7);
+  tr.frequency.value=5.2;tg.gain.value=v*.25;tr.connect(tg);tg.connect(g.gain);o.connect(g);o2.connect(g2);g2.connect(g);g.connect(bus);
+  for(const x of [o,o2,tr]){x.start(t);x.stop(t+3)}}
+ function playBar(t){const [r,q,vo]=PROG[bar%8],[nr]=PROG[(bar+1)%8];
+  // 베이스 4분음표 워킹: 근음 → 3도/5도 → 5도/6도 → 다음 근음 반음 접근
+  const walk=[r,r+(Math.random()<.5?q:7),r+(Math.random()<.6?7:(q===3?10:9)),nr+(Math.random()<.5?1:-1)];
+  walk.forEach((n,i)=>bass(n,t+i*BEAT+(Math.random()-.5)*.012,i?.17:.21));
+  // 드럼: 라이드 "칭-칭따-칭", 2·4박 브러시
+  for(const b of [0,1,1+SW/BEAT,2,3,3+SW/BEAT])ride(t+b*BEAT,(b%1?.008:.014)*(.8+Math.random()*.3));
+  brush(t+BEAT,.03);brush(t+3*BEAT,.03);if(Math.random()<.3)brush(t+2*BEAT+SW,.012);
+  // 왼손 코드: 매 마디 다른 리듬
+  for(const [b,d] of COMP[Math.floor(Math.random()*COMP.length)])for(const [i,n] of vo.entries())ep(n,t+b*BEAT+i*.006,d*BEAT,.034+Math.random()*.01);
+  // 멜로디: 4마디 중 2~3마디만 짧게, 코드음 안에서 한두 칸씩 움직임
+  if(bar%4!==3&&Math.random()<.75){const pool=vo.flatMap(n=>[n+12,n+24]).filter(n=>n>=67&&n<=86);const slots=[0,SW/BEAT,1,1+SW/BEAT,2,2+SW/BEAT,3];
+   let k=2+Math.floor(Math.random()*3),s=Math.floor(Math.random()*3);
+   while(k-->0&&s<slots.length){pool.sort((a,b)=>Math.abs(a-last)-Math.abs(b-last));last=pool[Math.floor(Math.random()*Math.min(3,pool.length))];
+    vib(last,t+slots[s]*BEAT,.045+Math.random()*.02);s+=1+Math.floor(Math.random()*2)}}}
+ function schedule(ahead=1.5){while(next<ctx.currentTime+ahead){playBar(next);next+=BEAT*4;bar++}}
  function start(){if(!ctx)init();ctx.resume();on=true;if(next<ctx.currentTime)next=ctx.currentTime+.1;master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(.9,ctx.currentTime,1.2);
   if(!timer)timer=setInterval(schedule,250);schedule()}
  function stop(){on=false;if(!ctx)return;master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(0,ctx.currentTime,.4);clearInterval(timer);timer=null;setTimeout(()=>{if(!on)ctx.suspend()},1600)}
- return {start,stop,get on(){return on}}})();
+ function render(c,sec){init(c);next=.05;schedule(sec-2)}
+ return {start,stop,render,get on(){return on}}})();
+window.__dhMusic = music;
 const btn = document.getElementById("mus"), lab = btn.querySelector("span");
 let want = true; try { want = localStorage.getItem("dh-music") !== "off"; } catch {}
 let started = false;
