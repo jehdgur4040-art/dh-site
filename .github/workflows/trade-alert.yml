@@ -1,0 +1,49 @@
+name: 실거래 알림 봇
+
+on:
+  schedule:
+    - cron: "30 23 * * *"   # 매일 오전 8:30 (한국 시간)
+    - cron: "30 9 * * *"    # 매일 오후 6:30 (한국 시간)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = 텔레그램 시험 메시지만 / run = 실거래 확인"
+        default: run
+        type: choice
+        options: [run, test]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trade-alert
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 새 거래 확인하고 알림 보내기
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.mode }}" = "test" ]; then
+            python bot/watch.py --test
+          else
+            python bot/watch.py
+          fi
+      - name: 기억한 거래와 사이트 데이터 저장
+        if: github.event.inputs.mode != 'test'
+        run: |
+          git config user.name "dh-alert-bot"
+          git config user.email "dh-alert-bot@users.noreply.github.com"
+          git add bot/seen.json data/trades.json
+          git diff --cached --quiet || git commit -m "실거래 알림: 새 거래 확인 $(TZ=Asia/Seoul date '+%m/%d %H:%M')"
+          git push
