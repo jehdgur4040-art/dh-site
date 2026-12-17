@@ -169,6 +169,7 @@ function openDetail(l, office) {
         ${l.cat === "apt" && l.apt ? `<a href="apt.html" data-act="trade">이 단지 실거래가</a>` : ""}
         ${tour ? `<a href="${esc(tour)}">3D 하우스 투어</a>` : ""}
         <button type="button" data-act="copy">링크 복사</button>
+        ${showAdd() ? `<a href="manage.html?edit=${encodeURIComponent(l.id)}">수정</a><a href="manage.html?del=${encodeURIComponent(l.id)}" style="color:#9a3b2c">삭제</a>` : ""}
       </div>
       ${officeHTML(office)}
       ${l.sample ? `<p class="lx-note" style="margin:0">연습용 예시 매물이에요. 실제로 거래할 수 있는 매물이 아니에요.</p>` : ""}

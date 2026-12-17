@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="listings.css?v=1217f">
+<link rel="stylesheet" href="listings.css?v=1217g">
 <style>
 :root{color-scheme:light;--bg:#f7f4ee;--ink:#1c1b19;--soft:#5f5a52;--line:#1c1b191f;--stone:#8a7046;--gold:#c9b48a;--shadow:0 1px 2px #1c1b190d,0 12px 40px -12px #1c1b1926}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -238,7 +238,7 @@ dialog ol li{margin:4px 0}
   <div style="display:flex;gap:8px;margin-top:18px;justify-content:flex-end"><button class="b" type="button" id="pubX">닫기</button><button class="b dark" type="button" id="pubGo">올리기</button></div>
 </div></dialog>
 
-<script src="listings.js?v=1217f"></script>
+<script src="listings.js?v=1217g"></script>
 <script>
 (() => {
 const L = window.DHL, $ = s => document.querySelector(s), esc = L.esc;
@@ -263,6 +263,7 @@ async function init() {
   const q = new URLSearchParams(location.search);
   if (q.get("new")) openForm(null, q.get("cat"));
   else if (q.get("edit")) { const l = work.items.find(x => x.id === q.get("edit")); if (l) openForm(l); }
+  else if (q.get("del")) { history.replaceState(null, "", "manage.html"); const l = work.items.find(x => x.id === q.get("del")); if (l) setTimeout(() => delListing(l), 200); }
 }
 const save = () => { work.updated = new Date().toISOString().slice(0, 10); return L.store.set("work", work); };
 function changes() {
@@ -298,8 +299,17 @@ $("#mine").addEventListener("click", async e => {
   const id = b.dataset.pv || b.dataset.ed || b.dataset.rm, l = work.items.find(x => x.id === id); if (!l) return;
   if (b.dataset.pv) L.openDetail(l, work.office);
   if (b.dataset.ed) openForm(l);
-  if (b.dataset.rm && confirm(`'${l.title}' 매물을 지울까요?\n사이트에 올리기 전까지는 사이트에 그대로 남아 있어요.`)) { work.items = work.items.filter(x => x.id !== id); await save(); renderList(); }
+  if (b.dataset.rm) delListing(l);
 });
+// 매물 삭제: 확인 → 이 기기에서 지우고, 이미 사이트에 있던 매물이면 바로 사이트에서도 지워요
+async function delListing(l) {
+  if (!confirm(`[${l.no || ""}] '${l.title}' 매물을 지울까요?\n지운 매물은 되살릴 수 없어요.`)) return;
+  const onSite = pub.items.some(x => x.id === l.id);
+  work.items = work.items.filter(x => x.id !== l.id); await save(); renderList();
+  if (!onSite) { $("#listHint").textContent = "지웠어요."; return; }
+  if (!cfg().token) { $("#listHint").textContent = "이 기기에서 지웠어요. 사이트에서도 지우려면 '사이트에 올리기'를 눌러 주세요."; return; }
+  $("#pubB").click(); $("#pubLog").textContent = `'${l.title}' 매물을 사이트에서도 지우는 중이에요…\n`; $("#pubGo").click();
+}
 $("#newB").onclick = () => openForm(null, catF || "apt");
 $("#delSample").onclick = async () => { if (!confirm("예시 매물을 모두 지울까요? (사이트에 올리면 사이트에서도 빠져요)")) return; work.items = work.items.filter(l => !l.sample); await save(); renderList(); };
 $("#resetB").onclick = async () => { if (!confirm("이 기기에서 고친 내용을 버리고 지금 사이트에 올라가 있는 내용으로 되돌릴까요?")) return; pub = await L.loadPublic(); work = clone(pub); await save(); renderList(); };
