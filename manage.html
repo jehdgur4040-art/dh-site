@@ -209,6 +209,15 @@ dialog ol li{margin:4px 0}
     <label class="f"><b>연락처</b><input name="tel"></label>
     <label class="f s2" style="grid-column:1/-1"><b>소재지</b><input name="addr"></label>
   </div>
+  <h4 style="margin:22px 0 8px">상담 알림 받기 <small style="font-weight:400;color:var(--soft)">상담 신청이 오면 내 메일로 바로 와요</small></h4>
+  <ol>
+    <li><a href="https://web3forms.com/" target="_blank" rel="noopener">Web3Forms</a>에 들어가 <b>알림 받을 내 메일 주소</b>를 넣고 Create Access Key를 눌러요. (무료, 가입 없음, 한 달 250건)</li>
+    <li>메일함에 온 Access Key(긴 글자)를 복사해서 아래에 붙여넣고 저장해요.</li>
+    <li>'시험 알림 보내기'로 메일이 오는지 보고, '사이트에 올리기'를 누르면 사이트 상담 신청이 켜져요.</li>
+    <li>휴대폰 Gmail 앱 알림을 켜 두면 상담이 올 때마다 휴대폰이 울려요.</li>
+  </ol>
+  <label class="f"><b>Web3Forms Access Key</b><input name="w3f" autocomplete="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"><small>이 키는 사이트에 공개돼도 괜찮은 키예요(메일 주소는 드러나지 않아요). 그래도 채팅에는 붙여넣지 마세요.</small></label>
+  <p style="margin:8px 0 0"><button class="b sm" type="button" id="w3fT">시험 알림 보내기</button> <span id="w3fM" style="font-size:13px;color:var(--stone)"></span></p>
   <h4 style="margin:22px 0 8px">사이트에 올리는 열쇠 (GitHub 토큰)</h4>
   <ol>
     <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 토큰 만들기 화면</a>을 열어요.</li>
@@ -247,6 +256,8 @@ async function init() {
   const lp = await L.store.get("pub").catch(() => null); if (lp && (lp.rev || 0) > (pub.rev || 0)) pub = lp;
   work = await L.store.get("work").catch(() => null);
   if (!work || !work.items) { work = clone(pub); await save(); }
+  work.notify ||= { web3forms: "" };
+  let fixed = false; for (const l of work.items) if (!l.no) { l.no = L.nextNo(work.items, l.cat); fixed = true; } if (fixed) await save();
   try { const t = await (await fetch("data/trades.json")).json(); const m = {}; for (const x of t.trades) m[x.apt] ||= { apt: x.apt, umd: x.umd, jibun: x.jibun, built: x.built }; cx = Object.values(m).sort((a, b) => a.apt.localeCompare(b.apt, "ko")); } catch {}
   renderList();
   const q = new URLSearchParams(location.search);
@@ -260,6 +271,7 @@ function changes() {
   for (const id in W) { if (!P[id]) { st[id] = "new"; n++; } else if (P[id] !== W[id]) { st[id] = "mod"; n++; } }
   for (const id in P) if (!W[id]) n++;
   if (JSON.stringify(pub.office || {}) !== JSON.stringify(work.office || {})) n++;
+  if (((pub.notify || {}).web3forms || "") !== ((work.notify || {}).web3forms || "")) n++;
   return { st, n };
 }
 
@@ -274,7 +286,7 @@ function renderList() {
   $("#delSample").hidden = !work.items.some(l => l.sample);
   $("#mine").innerHTML = its.length ? its.map(l => `<div class="mi${l.status === "done" ? " done" : ""}">
     <span class="ph" style="${l.photos?.[0] ? `background-image:url('${esc(l.photos[0])}')` : ""}"></span>
-    <span class="t"><b>${esc(l.title || "(제목 없음)")}</b><small><span class="dl ${esc(l.deal)}">${DEAL[l.deal]}</span> ${CAT[l.cat]} · ${esc(L.priceText(l))} · ${esc([l.gu, l.dong, l.apt].filter(Boolean).join(" "))} ${l.sample ? `<span class="smp">예시</span>` : ""} ${st[l.id] ? `<span class="chg ${st[l.id]}">${st[l.id] === "new" ? "새로 올림 · 사이트 반영 전" : "고침 · 사이트 반영 전"}</span>` : ""}</small></span>
+    <span class="t"><b>${l.no ? `<span class="no" style="margin-right:6px">${esc(l.no)}</span>` : ""}${esc(l.title || "(제목 없음)")}</b><small><span class="dl ${esc(l.deal)}">${DEAL[l.deal]}</span> ${CAT[l.cat]} · ${esc(L.priceText(l))} · ${esc([l.gu, l.dong, l.apt].filter(Boolean).join(" "))} ${l.sample ? `<span class="smp">예시</span>` : ""} ${st[l.id] ? `<span class="chg ${st[l.id]}">${st[l.id] === "new" ? "새로 올림 · 사이트 반영 전" : "고침 · 사이트 반영 전"}</span>` : ""}</small></span>
     <span class="a"><select data-st="${esc(l.id)}" aria-label="상태"><option value="open"${(l.status || "open") === "open" ? " selected" : ""}>공개</option><option value="done"${l.status === "done" ? " selected" : ""}>거래완료(숨김)</option><option value="hidden"${l.status === "hidden" ? " selected" : ""}>잠시 숨김</option></select>
     <button class="b sm" type="button" data-pv="${esc(l.id)}">보기</button><button class="b sm" type="button" data-ed="${esc(l.id)}">수정</button><button class="b sm warn" type="button" data-rm="${esc(l.id)}">삭제</button></span></div>`).join("")
     : `<div class="lx-empty">아직 매물이 없어요. '새 매물 올리기'를 눌러 보세요.</div>`;
@@ -357,7 +369,7 @@ function fillFrom() {
 }
 $("#fromL").onchange = () => {
   const src = work.items.find(x => x.id === $("#fromL").value); if (!src) return;
-  const keep = edit; openForm({ ...clone(src), photos: [] }); edit = keep;
+  const keep = edit; const c = clone(src); delete c.no; openForm({ ...c, photos: [] }); edit = keep;
   $("#fTitle").textContent = "새 매물"; $("#loadBar").hidden = false; fillFrom(); $("#fromL").value = src.id;
   $("#fMsg").textContent = `'${src.title}' 내용을 가져왔어요. 사진은 새로 올려 주세요.`;
 };
@@ -375,7 +387,9 @@ $("#cancelB").onclick = $("#cancelTop").onclick = closeForm;
 
 function collect() {
   const l = edit ? clone(work.items.find(x => x.id === edit)) : { id: fCat[0] + Date.now().toString(36), status: "open", date: new Date().toISOString().slice(0, 10) };
+  if (l.cat && l.cat !== fCat) delete l.no;
   l.cat = fCat; l.deal = fDeal; delete l.sample;
+  if (!l.no) l.no = L.nextNo(work.items.filter(x => x.id !== l.id), fCat);
   for (const k of NUMS) { const v = String(fv(k).value).replace(/,/g, "").trim(); if (v === "" || isNaN(+v)) delete l[k]; else l[k] = +v; }
   for (const k of TXT) { const v = String(fv(k).value).trim(); if (v) l[k] = v; else delete l[k]; }
   if (fCat === "apt") { const p = fv("aptPick").value; if (p && p !== "__own") l.apt = p; } else delete l.apt, delete l.bldg;
@@ -528,7 +542,7 @@ fv("addr").addEventListener("change", () => { autoApt = false; if (!fv("gu").val
 $("#setB").onclick = () => {
   const c = cfg(), o = work.office || {}, f = $("#setF");
   for (const k of ["name", "person", "regNo", "tel", "addr"]) f.elements[k].value = o[k] || "";
-  f.elements.token.value = c.token || ""; f.elements.repo.value = c.repo || "jehdgur4040-art/dh-site";
+  f.elements.token.value = c.token || ""; f.elements.w3f.value = (work.notify || {}).web3forms || ""; $("#w3fM").textContent = ""; f.elements.repo.value = c.repo || "jehdgur4040-art/dh-site";
   f.elements.preview.checked = localStorage.getItem("dh-admin") === "1";
   $("#setD").showModal();
 };
@@ -536,11 +550,18 @@ $("#setD").addEventListener("close", async () => {
   if ($("#setD").returnValue !== "ok") return;
   const f = $("#setF");
   work.office = Object.fromEntries(["name", "person", "regNo", "tel", "addr"].map(k => [k, f.elements[k].value.trim()]));
+  work.notify = { web3forms: f.elements.w3f.value.trim() };
   setCfg({ ...cfg(), token: f.elements.token.value.trim(), repo: f.elements.repo.value.trim() || "jehdgur4040-art/dh-site" });
   localStorage.setItem("dh-admin", f.elements.preview.checked ? "1" : "0");
   await save(); renderList();
 });
 
+$("#w3fT").onclick = async () => {
+  const k = $("#setF").elements.w3f.value.trim(); if (!k) { $("#w3fM").textContent = "키를 먼저 넣어 주세요."; return; }
+  $("#w3fM").textContent = "보내는 중…";
+  const r = await L.sendAsk({ "상담 종류": "시험 알림", "이름": "DH 매물 관리", "문의 내용": "상담 알림이 잘 오는지 시험으로 보낸 메일이에요." }, k);
+  $("#w3fM").textContent = r.ok ? "보냈어요! 메일함을 확인해 보세요." : `못 보냈어요 (${r.why}). 키를 다시 확인해 주세요.`;
+};
 /* ---------- 사이트에 올리기 (GitHub에 바로 저장) ---------- */
 const log = t => { $("#pubLog").textContent += t + "\n"; $("#pubLog").scrollTop = 1e9; };
 $("#pubB").onclick = () => {

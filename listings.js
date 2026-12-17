@@ -32,6 +32,9 @@ function priceShort(l) {
 }
 const guOf = l => l.gu || (GU.find(g => (l.addr || "").includes(g.n === "서구" ? " 서구" : g.n)) || {}).n || "";
 const placeText = l => [l.gu, l.dong].filter(Boolean).join(" ") + (l.cat === "apt" && l.apt ? ` · ${l.apt}${l.bldg ? " " + l.bldg + "동" : ""}` : "");
+const PFX = { apt: "A", shop: "S", house: "H" };
+// 매물번호: 아파트 A-0001, 상가 S-0001, 다가구 H-0001
+function nextNo(items, cat) { const p = PFX[cat], n = Math.max(0, ...(items || []).filter(x => (x.no || "").startsWith(p + "-")).map(x => +x.no.slice(2) || 0)); return `${p}-${String(n + 1).padStart(4, "0")}`; }
 function subText(l) {
   const a = [];
   if (num(l.area)) a.push(`전용 ${(+l.area).toFixed(+l.area % 1 ? 1 : 0)}㎡`);
@@ -119,6 +122,7 @@ async function locate(l) {
 /* ---------- 상세 보기 ---------- */
 function rows(l) {
   const r = [], add = (k, v) => { if (v !== "" && v != null && v !== false) r.push([k, v]); };
+  add("매물번호", l.no);
   add("거래 형태", DEAL[l.deal]);
   if (l.deal === "sale") add("매매가", won(l.price));
   else { add("보증금", won(l.deposit)); if (l.deal === "monthly") add("월세", (+l.rent || 0).toLocaleString() + "만원"); }
@@ -152,7 +156,7 @@ function openDetail(l, office) {
     <button class="x" type="button" aria-label="닫기">×</button>
     <div class="gal">${ph.length ? `<div class="im" role="img" aria-label="매물 사진"></div>${ph.length > 1 ? `<button class="nv l" type="button" aria-label="이전 사진">‹</button><button class="nv r" type="button" aria-label="다음 사진">›</button>` : ""}<div class="th">${ph.map((p, k) => `<button type="button" data-k="${k}" aria-label="사진 ${k + 1}" style="background-image:url('${esc(p)}')"></button>`).join("")}</div>` : `<div class="nf">사진 준비 중</div>`}</div>
     <div class="in">
-      <div class="lc" style="all:unset"><div class="tg" style="display:flex;gap:6px"><span class="dl ${esc(l.deal)}">${DEAL[l.deal] || ""}</span><span class="smp" style="border:0;padding:0">${CAT[l.cat]}</span>${l.sample ? `<span class="smp">예시 매물</span>` : ""}</div></div>
+      <div class="lc" style="all:unset"><div class="tg" style="display:flex;gap:6px"><span class="dl ${esc(l.deal)}">${DEAL[l.deal] || ""}</span><span class="smp" style="border:0;padding:0">${CAT[l.cat]}</span>${l.no ? `<span class="no">매물번호 ${esc(l.no)}</span>` : ""}${l.sample ? `<span class="smp">예시 매물</span>` : ""}</div></div>
       <h3>${esc(l.title || "제목 없음")}</h3>
       <div class="pr">${esc(priceText(l))}</div>
       <div class="loc">${esc(placeText(l))}</div>
@@ -191,7 +195,7 @@ function openDetail(l, office) {
 }
 function ask(l) {
   const kind = l.cat === "shop" ? "상가를 구해요" : l.cat === "house" ? (l.deal === "sale" ? "다가구를 사고 싶어요" : "전세·월세를 구해요") : l.deal === "sale" ? "집을 사고 싶어요 (매수)" : "전세·월세를 구해요";
-  const msg = `[매물 ${l.id}] ${l.title || ""} (${DEAL[l.deal]} ${priceText(l)}) 문의드려요.`;
+  const msg = `[매물번호 ${l.no || l.id}] ${l.title || ""} (${DEAL[l.deal]} ${priceText(l)}) 문의드려요.`;
   const k = document.querySelector("#kind");
   if (!k) { try { sessionStorage.setItem("askListing", JSON.stringify({ kind, msg, apt: l.apt })); } catch {} location.href = "index.html#contact"; return; }
   if (![...k.options].some(o => o.text === kind)) k.add(new Option(kind)); k.value = kind;
@@ -215,7 +219,7 @@ class Board {
       <div class="lx-head"><h2>현재 매물<small data-n></small></h2>${showAdd() ? `<a class="lx-add" href="manage.html?cat=${this.cat}&new=1">＋ ${CAT[this.cat]} 매물 올리기</a>` : ""}</div>
       <p class="hint" style="margin:-6px 0 18px">${esc(lead)}</p>
       <div data-note></div>
-      <div class="lx-bar"><div class="lx-deal" role="group" aria-label="거래 형태"></div><div class="lx-gu" role="group" aria-label="구"></div></div>
+      <div class="lx-bar"><div class="lx-deal" role="group" aria-label="거래 형태"></div><div class="lx-gu" role="group" aria-label="구"></div><input class="lx-q" type="search" placeholder="매물번호 · 단지 · 동 검색" aria-label="매물 검색"></div>
       <div class="lx-body"><div class="lx-map"><div class="msg">지도를 불러오는 중…</div></div><div class="lx-list" aria-live="polite"></div></div>
     </div>`;
     this.$ = s => el.querySelector(s);
@@ -225,13 +229,14 @@ class Board {
       if (e.target.closest("[data-clear]")) { this.pick = ""; this.gu = ""; this.render(true); return; }
       const c = e.target.closest(".lc"); if (!c) return; const l = this.items().find(x => x.id === c.dataset.id); if (l) openDetail(l, this.ctx.data.office);
     });
+    this.q = ""; this.$(".lx-q").addEventListener("input", e => { this.q = e.target.value.trim().toLowerCase(); this.pick = ""; this.render(true); });
     this.$(".lx-list").addEventListener("mouseover", e => { const c = e.target.closest(".lc"); if (c) this.hl(c.dataset.id); });
     const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); this.initMap(); } });
     io.observe(this.$(".lx-map"));
     this.render(false);
   }
   all() { return visible(this.ctx.data.items, this.cat); }
-  items() { return this.all().filter(l => !this.deal || l.deal === this.deal); }
+  items() { const q = this.q; return this.all().filter(l => (!this.deal || l.deal === this.deal) && (!q || [l.no, l.title, l.apt, l.dong, l.gu].some(v => String(v || "").toLowerCase().includes(q)))); }
   key(l) { return this.cat === "apt" && l.apt ? "a:" + l.apt : "p:" + (this.pos[l.id] || []).map(v => v.toFixed(4)).join(","); }
   shown() { return this.items().filter(l => (!this.gu || guOf(l) === this.gu) && (!this.pick || this.key(l) === this.pick)); }
   setGu(g) { this.gu = g; this.pick = ""; this.render(true); this.fly(); }
@@ -253,7 +258,7 @@ class Board {
     }
     this.$(".lx-list").innerHTML = head + (sh.length ? sh.map(l => `<button type="button" class="lc" data-id="${esc(l.id)}">
         <span class="ph" style="${l.photos && l.photos[0] ? `background-image:url('${esc(l.photos[0])}')` : ""}">${(l.photos || []).length > 1 ? `<em>${l.photos.length}장</em>` : ""}</span>
-        <span class="tx"><span class="tg"><span class="dl ${esc(l.deal)}">${DEAL[l.deal]}</span>${l.sample ? `<span class="smp">예시</span>` : ""}</span>
+        <span class="tx"><span class="tg"><span class="dl ${esc(l.deal)}">${DEAL[l.deal]}</span>${l.no ? `<span class="no">${esc(l.no)}</span>` : ""}${l.sample ? `<span class="smp">예시</span>` : ""}</span>
         <span class="pr">${esc(priceText(l))}</span><span class="ti">${esc(l.title || "")}</span><span class="sb">${esc([placeText(l), subText(l)].filter(Boolean).join(" · "))}</span></span></button>`).join("")
       : `<div class="lx-empty">${all.length ? "조건에 맞는 매물이 없어요." : `아직 올라온 ${CAT[this.cat]} 매물이 없어요.`}</div>`);
     if (redrawMap) this.draw();
@@ -355,6 +360,16 @@ async function boot() {
   return boards;
 }
 
-window.DHL = { NAVER_KEY_ID, GU, CAT, DEAL, esc, won, priceText, priceShort, guOf, store, loadPublic, naverReady, geocode, openDetail, rows, visible };
+/* 상담 신청 → Web3Forms(무료)로 동혁님 메일에 바로 알림. 키는 data/listings.json 의 notify.web3forms (공개돼도 되는 키) */
+async function sendAsk(fields, key) {
+  if (!key) { const d = await loadPublic(); key = d.notify && d.notify.web3forms; }
+  if (!key) return { ok: false, why: "nokey" };
+  try {
+    const r = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ access_key: key, subject: `[DH 상담] ${fields["상담 종류"] || ""} · ${fields["이름"] || ""}`, from_name: "DH 홈페이지", botcheck: false, ...fields }) });
+    const j = await r.json().catch(() => ({}));
+    return { ok: !!j.success, why: j.message || r.status };
+  } catch (e) { return { ok: false, why: e.message }; }
+}
+window.DHL = { sendAsk, nextNo, NAVER_KEY_ID, GU, CAT, DEAL, esc, won, priceText, priceShort, guOf, store, loadPublic, naverReady, geocode, openDetail, rows, visible };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
