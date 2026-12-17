@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-17",
+ "updated": "2026-12-18",
  "office": {
   "name": "",
   "person": "",
@@ -9,45 +9,6 @@
   "addr": ""
  },
  "items": [
-  {
-   "id": "hmxrmtzvl",
-   "status": "open",
-   "date": "2026-12-17",
-   "cat": "house",
-   "deal": "monthly",
-   "deposit": 2000,
-   "rent": 80,
-   "mgmt": 5,
-   "area": 50,
-   "floor": 2,
-   "floors": 3,
-   "rooms": 2,
-   "baths": 1,
-   "title": "초저렴 깔끔 투룸",
-   "addr": "대전 서구 도안동 1282",
-   "gu": "서구",
-   "dong": "도안동",
-   "dir": "남향",
-   "dirBase": "거실",
-   "parking": "5",
-   "approved": "2016.07.23",
-   "moveIn": "즉시",
-   "desc": "도안동 LH가능 투룸\n1층 편의점\n아파트 생활권 인프라 최상 !",
-   "htype": "투룸",
-   "lat": 36.319346,
-   "lng": 127.343501,
-   "photos": [
-    "listings/hmxrmtzvl-mxrof81m0.jpg",
-    "listings/hmxrmtzvl-mxrof8x11.jpg",
-    "listings/hmxrmtzvl-mxrof9qr2.jpg",
-    "listings/hmxrmtzvl-mxrofaco3.jpg",
-    "listings/hmxrmtzvl-mxrofaxc4.jpg",
-    "listings/hmxrmtzvl-mxrofbh95.jpg",
-    "listings/hmxrmtzvl-mxrofc746.jpg"
-   ],
-   "edited": "2026-12-17",
-   "no": "H-0001"
-  },
   {
    "sample": true,
    "status": "open",
@@ -375,5 +336,5 @@
  "notify": {
   "web3forms": "08576a05-c842-4bc0-87b2-3ba6bd875234"
  },
- "rev": 1797519040384
+ "rev": 1797529992513
 }
