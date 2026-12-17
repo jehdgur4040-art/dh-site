@@ -52,6 +52,8 @@ function idb(mode, fn) {
   });
 }
 const store = { get: k => idb("readonly", s => s.get(k)), set: (k, v) => idb("readwrite", s => s.put(v, k)), del: k => idb("readwrite", s => s.delete(k)) };
+// 매물 올리기 버튼: 개업 전에는 늘 보여요. 매물 관리 설정에서 끌 수 있어요(dh-admin=0).
+const showAdd = () => { try { return localStorage.getItem("dh-admin") !== "0"; } catch { return true; } };
 const isAdmin = () => { try { return localStorage.getItem("dh-admin") === "1"; } catch { return false; } };
 
 async function loadPublic() {
@@ -210,7 +212,7 @@ class Board {
     const [ey, lead] = COPY[this.cat];
     el.innerHTML = `<div class="w">
       <p class="eyebrow">LISTINGS · ${esc(ey)}</p>
-      <div class="lx-head"><h2>현재 매물<small data-n></small></h2>${isAdmin() ? `<a class="lx-add" href="manage.html?cat=${this.cat}&new=1">＋ ${CAT[this.cat]} 매물 올리기</a>` : ""}</div>
+      <div class="lx-head"><h2>현재 매물<small data-n></small></h2>${showAdd() ? `<a class="lx-add" href="manage.html?cat=${this.cat}&new=1">＋ ${CAT[this.cat]} 매물 올리기</a>` : ""}</div>
       <p class="hint" style="margin:-6px 0 18px">${esc(lead)}</p>
       <div data-note></div>
       <div class="lx-bar"><div class="lx-deal" role="group" aria-label="거래 형태"></div><div class="lx-gu" role="group" aria-label="구"></div></div>
