@@ -195,7 +195,8 @@ function openDetail(l, office) {
   document.body.append(dlg); dlg.querySelector(".x").focus();
 }
 function ask(l) {
-  const kind = l.cat === "shop" ? "상가를 구해요" : l.cat === "house" ? (l.deal === "sale" ? "다가구를 사고 싶어요" : "전세·월세를 구해요") : l.deal === "sale" ? "집을 사고 싶어요 (매수)" : "전세·월세를 구해요";
+  const rentK = l.deal === "jeonse" ? "전세를 구해요" : "월세를 구해요";
+  const kind = l.cat === "shop" ? "상가를 구해요" : l.cat === "house" ? (l.deal === "sale" ? "다가구를 사고 싶어요" : rentK) : l.deal === "sale" ? "집을 사고 싶어요 (매수)" : rentK;
   const msg = `[매물번호 ${l.no || l.id}] ${l.title || ""} (${l.deal === "monthly" ? "월세 보증금" : DEAL[l.deal]} ${priceText(l)}) 문의드려요.`;
   if (window.dhAsk) { window.dhAsk({ cat: l.cat, kind, msg, apt: l.apt, deal: l.deal }); return; }
   const k = document.querySelector("#kind");

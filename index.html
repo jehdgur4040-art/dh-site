@@ -383,7 +383,7 @@ footer .brand,footer b{color:#f3f0ea}
 .wcard span:not(.eyebrow){color:var(--soft);font-size:14px;max-width:680px}
 .wcard em{font-style:normal;color:var(--stone);font-size:14px;margin-top:4px}
 </style>
-<link rel="stylesheet" href="listings.css?v=1217d">
+<link rel="stylesheet" href="listings.css?v=1217f">
 </head>
 <body data-view="home">
 <button id="mus" aria-pressed="false" aria-label="배경음악"><i aria-hidden="true"><b></b><b></b><b></b></i><span>음악 켜기</span></button>
@@ -774,7 +774,7 @@ footer .brand,footer b{color:#f3f0ea}
         <label data-f="sz">희망 평형<select id="sz"><option>상관없음</option><option>59㎡대 (24평형)</option><option>74~79㎡대 (30평형)</option><option>84㎡대 (34평형)</option><option>99㎡ 이상 (40평형 이상)</option></select></label>
         <label data-f="biz">희망 업종<input id="biz" placeholder="예: 카페, 사무실, 학원"></label>
         <label data-f="bd"><span id="bdL">예산·희망 가격 (만원)</span><input id="bd" inputmode="numeric" placeholder="예: 50000"></label>
-        <div class="two" data-f="rent"><label>최대 보증금 (만원)<input id="dep" inputmode="numeric" placeholder="예: 2000"></label><label>최대 월세 (만원)<input id="rentM" inputmode="numeric" placeholder="예: 80"><small style="font-size:11px;color:var(--soft)">전세면 비워 두세요</small></label></div>
+        <div class="two" data-f="rent"><label><span id="depL">최대 보증금 (만원)</span><input id="dep" inputmode="numeric" placeholder="예: 2000"></label><label data-f="rentm">최대 월세 (만원)<input id="rentM" inputmode="numeric" placeholder="예: 80"></label></div>
         <label data-f="pet">반려동물<select id="pet"><option>없어요</option><option>반려견 있어요</option><option>반려묘 있어요</option><option>다른 반려동물 있어요</option></select></label>
         <label>문의 내용<textarea id="msg" rows="3" placeholder="예: 84㎡ 매매 시세가 궁금해요"></textarea></label>
         <label class="agree" style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--soft);line-height:1.6"><input id="agree" type="checkbox" required style="width:auto;min-height:0;margin-top:4px;accent-color:#8a7046"><span>개인정보 수집·이용에 동의해요. (항목: 이름·연락처·문의 내용 / 목적: 상담 연락 / 보관: 상담 끝난 뒤 1년 후 파기) 동의하지 않으면 상담 신청을 할 수 없어요.</span></label>
@@ -824,13 +824,13 @@ addEventListener("scroll", () => document.body.classList.toggle("scrolled", scro
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const v = $("#vid"); v.removeAttribute("autoplay"); v.pause(); }
 
 /* 상담 양식: 아파트·상가·다가구에 따라 필요한 칸만 보여요 */
-const KINDS = { apt: ["집을 사고 싶어요 (매수)", "집을 팔고 싶어요 (매도·내놓기)", "전세·월세를 구해요", "전세·월세를 내놓아요", "시세·세금이 궁금해요"], shop: ["상가를 구해요", "상가를 내놓아요 (매도·임대)"], house: ["전세·월세를 구해요"] };
+const KINDS = { apt: ["집을 사고 싶어요 (매수)", "집을 팔고 싶어요 (매도·내놓기)", "전세를 구해요", "월세를 구해요", "전세·월세를 내놓아요", "시세·세금이 궁금해요"], shop: ["상가를 구해요", "상가를 내놓아요 (매도·임대)"], house: ["전세를 구해요", "월세를 구해요"] };
 window.dhAskCat = "apt";
 function askVis() {
-  const c = window.dhAskCat, k = $("#kind").value, rent = k === "전세·월세를 구해요", info = /시세/.test(k);
+  const c = window.dhAskCat, k = $("#kind").value, rent = k === "전세를 구해요" || k === "월세를 구해요", monthly = k === "월세를 구해요", info = /시세/.test(k);
   const show = (f, on) => { document.querySelector(`#askForm [data-f=${f}]`).hidden = !on; };
   show("apt", c === "apt"); show("sz", c === "apt" && !info); show("biz", c === "shop" && /구해요/.test(k));
-  show("rent", rent); show("pet", rent); show("bd", !rent && !info);
+  show("rent", rent); show("rentm", monthly); show("pet", rent); $("#depL").textContent = monthly ? "최대 보증금 (만원)" : "최대 전세 보증금 (만원)"; show("bd", !rent && !info);
   $("#bdL").textContent = /팔|내놓/.test(k) ? "희망 가격 (만원)" : "예산 (만원)";
   $("#msg").placeholder = c === "house" ? "예: 직장이 둔산동이라 가까운 투룸을 찾아요" : c === "shop" ? "예: 1층 20평 정도 카페 자리 찾아요" : "예: 84㎡ 매매 시세가 궁금해요";
 }
@@ -861,7 +861,8 @@ $("#askForm").addEventListener("submit", async e => {
   if (on("sz")) f["희망 평형"] = $("#sz").value;
   if (on("biz")) f["희망 업종"] = $("#biz").value;
   if (on("bd")) f[$("#bdL").textContent] = $("#bd").value;
-  if (on("rent")) { f["최대 보증금(만원)"] = $("#dep").value; f["최대 월세(만원)"] = $("#rentM").value || "전세"; }
+  if (on("rent")) f[$("#depL").textContent.replace(" (만원)", "(만원)")] = $("#dep").value;
+  if (on("rentm")) f["최대 월세(만원)"] = $("#rentM").value;
   if (on("pet")) f["반려동물"] = $("#pet").value;
   Object.assign(f, { "매물번호": no, "문의 내용": msg, "보낸 시각": new Date().toLocaleString("ko-KR") });
   b.disabled = true; d.textContent = "보내는 중…";
@@ -1409,6 +1410,6 @@ html.mo h2.bw.in .wd{opacity:1;filter:blur(0);transform:none}
   if (med) new MutationObserver(() => { if (med.classList.contains("grow") && !med.querySelector(".gline")) drawLine(med); }).observe(med, { childList: true });
 })();
 </script>
-<script src="listings.js?v=1217d" defer></script>
+<script src="listings.js?v=1217f" defer></script>
 </body>
 </html>

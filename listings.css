@@ -62,7 +62,7 @@
 .sk text{font-family:"Noto Sans KR",sans-serif;pointer-events:none;text-anchor:middle}
 
 /* 상세 보기 */
-.lxd{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:#121214b3;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:lxf .25s}
+.lxd{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:#121214b3;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:lxf .25s}
 @keyframes lxf{from{opacity:0}}
 .lxd .bx{position:relative;width:min(1040px,100%);max-height:calc(100svh - 40px);overflow:auto;background:var(--bg);border-radius:20px;box-shadow:0 40px 80px -30px #000c;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
 .lxd .x{position:absolute;right:14px;top:14px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:#fffe;color:var(--ink);font-size:20px;cursor:pointer;box-shadow:var(--shadow)}
@@ -105,3 +105,5 @@
 .lx-q{font:inherit;font-size:13px;border:1px solid #1c1b1926;border-radius:999px;padding:7px 14px;min-height:34px;background:#fff;width:200px;color:var(--ink)}
 .lx-q:focus{outline:2px solid #c9b48a;border-color:var(--stone)}
 @media(max-width:600px){.lx-q{width:100%}}
+/* 지도 안의 확대 버튼·로고가 상세 창 위로 올라오지 않게 지도를 한 층에 가둬요 */
+.lx-map,.pmap{isolation:isolate;z-index:0}
