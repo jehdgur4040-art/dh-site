@@ -380,6 +380,7 @@ footer .brand,footer b{color:#f3f0ea}
 .wcard span:not(.eyebrow){color:var(--soft);font-size:14px;max-width:680px}
 .wcard em{font-style:normal;color:var(--stone);font-size:14px;margin-top:4px}
 </style>
+<link rel="stylesheet" href="listings.css">
 </head>
 <body data-view="home">
 <button id="mus" aria-pressed="false" aria-label="배경음악"><i aria-hidden="true"><b></b><b></b><b></b></i><span>음악 켜기</span></button>
@@ -498,6 +499,7 @@ footer .brand,footer b{color:#f3f0ea}
       <p class="hint" id="hint">찾은 단지는 실거래가 지도에서 바로 열립니다</p>
     </div>
   </header>
+  <section class="lx" data-cat="apt"></section>
   <section>
     <div class="w">
       <p class="eyebrow">RECENT TRADES</p>
@@ -550,6 +552,7 @@ footer .brand,footer b{color:#f3f0ea}
       <p class="lead">구분상가 한 칸부터 건물 한 동까지. 신고된 거래로 층과 용도별 시세를 봅니다.</p>
     </div>
   </header>
+  <section class="lx" data-cat="shop"></section>
   <section>
     <div class="w">
       <p class="sample" id="shS" hidden></p>
@@ -600,6 +603,7 @@ footer .brand,footer b{color:#f3f0ea}
       <p class="lead">건물을 통째로 사고파는 매매와, 방 하나씩 들어가는 전세·월세를 함께 봅니다.</p>
     </div>
   </header>
+  <section class="lx" data-cat="house"></section>
   <section>
     <div class="w">
       <div class="filt">
@@ -776,7 +780,7 @@ footer .brand,footer b{color:#f3f0ea}
 <footer>
   <div class="w">
     <p class="brand">DH</p>
-    <div><b>사무소 정보</b><p>대표 공인중개사 · 개설등록 후 기재<br>등록번호 · 개설등록 후 기재<br>소재지 · 연락처 · 미정</p></div>
+    <div><b>사무소 정보</b><p>대표 공인중개사 · 개설등록 후 기재<br>등록번호 · 개설등록 후 기재<br>소재지 · 연락처 · 미정</p><p><a href="manage.html" style="color:inherit;font-size:12px;opacity:.6">매물 관리</a></p></div>
     <div><b>자료 출처</b><p>실거래가: 국토교통부 실거래가 공개시스템(공공데이터포털)<br>3D 평면은 예시 구조이며 실제 도면과 다를 수 있습니다.</p></div>
     <div><b>사진·영상</b><p>Pixabay Content License<br>YounStudios, SAHN_VIT, Alef_photograph, SongYuDae 외<br>Unsplash License · Nastuh Abootalebi, July (@july_z)</p></div>
   </div>
@@ -1348,5 +1352,6 @@ html.mo h2.bw.in .wd{opacity:1;filter:blur(0);transform:none}
   if (med) new MutationObserver(() => { if (med.classList.contains("grow") && !med.querySelector(".gline")) drawLine(med); }).observe(med, { childList: true });
 })();
 </script>
+<script src="listings.js" defer></script>
 </body>
 </html>
