@@ -75,6 +75,9 @@ legend small{font:400 12px/1 "Noto Sans KR",sans-serif;color:var(--soft)}
 .pc .ct{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;gap:4px;padding:4px;background:linear-gradient(#0000,#0009)}
 .pc button{font:inherit;font-size:12px;border:0;border-radius:6px;background:#fffe;color:var(--ink);padding:3px 8px;cursor:pointer}
 .pc .rep{position:absolute;left:6px;top:6px;font-size:11px;background:var(--stone);color:#fff;border-radius:6px;padding:1px 7px}
+.pc{cursor:grab}.pc.pick{outline:3px solid var(--stone);outline-offset:2px}.pc.tgt{outline:2px dashed var(--stone);outline-offset:2px}
+.phs.moving .pc:not(.pick)::after{content:"여기로";position:absolute;inset:0;display:grid;place-items:center;background:#8a704666;color:#fff;font-size:13px;font-weight:500}
+.load{display:flex;gap:12px;background:#fdfcf9;border:1px solid #1c1b1912;border-radius:12px;padding:12px 14px;margin:6px 0 4px}
 .drop{display:grid;place-items:center;aspect-ratio:4/3;border:1.5px dashed #1c1b1940;border-radius:10px;color:var(--soft);font-size:13px;cursor:pointer;background:#fdfcf9;text-align:center;padding:8px}
 .drop:hover,.drop.on{border-color:var(--stone);color:var(--stone)}
 .req{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -115,6 +118,7 @@ dialog ol li{margin:4px 0}
 
   <section class="card" id="formCard" hidden>
     <div class="rowsel"><div><h2 id="fTitle">새 매물</h2><p class="hint" style="margin:0">별표(*)는 꼭 넣어야 해요. 나머지는 아는 만큼만 넣어도 돼요.</p></div><button class="b sm" type="button" id="cancelTop">목록으로</button></div>
+    <div class="load" id="loadBar"><label class="f" style="flex:1"><b>전에 올린 매물에서 내용 가져오기</b><select id="fromL"></select><small>고르면 사진만 빼고 모든 칸이 그 매물 내용으로 채워져요. 고쳐서 저장하면 새 매물이 돼요.</small></label></div>
     <form id="F" novalidate>
       <fieldset><legend>1. 종류와 거래</legend>
         <div style="display:flex;flex-wrap:wrap;gap:14px 28px">
@@ -140,7 +144,7 @@ dialog ol li{margin:4px 0}
           <label class="f" data-cat="apt" id="aptOwn" hidden><b>단지 이름<em>*</em></b><input name="apt" placeholder="단지 이름"></label>
           <label class="f" data-cat="apt"><b>동</b><span class="unit"><input name="bldg" placeholder="104"><span>동</span></span><small>호수는 사이트에 나오지 않아요</small></label>
           <label class="f s4"><b>주소<em>*</em></b><div style="display:flex;gap:8px"><input name="addr" placeholder="대전광역시 서구 도안동 1364 (지번이나 도로명)"><button class="b" type="button" id="geoB">지도에서 찾기</button></div></label>
-          <label class="f"><b>구<em>*</em></b><select name="gu"><option value="">고르기</option><option>서구</option><option>유성구</option><option>중구</option><option>동구</option><option>대덕구</option></select></label>
+          <label class="f"><b>구<em>*</em></b><select name="gu"><option>서구</option><option>유성구</option><option>중구</option><option>동구</option><option>대덕구</option></select></label>
           <label class="f"><b>동(법정동)</b><input name="dong" placeholder="도안동"></label>
         </div>
         <div class="pmap" id="pmap"><div class="msg">지도를 불러오는 중…</div></div>
@@ -149,8 +153,8 @@ dialog ol li{margin:4px 0}
 
       <fieldset><legend>4. 면적·층·구조</legend>
         <div class="fg">
-          <label class="f" data-cat="house" data-show-house="sale"><b>유형</b><select name="htype"><option value="">고르기</option><option>다가구</option><option>단독</option><option>다중주택</option><option>상가주택</option></select></label>
-          <label class="f" data-cat="house" data-show-house="jeonse monthly"><b>유형</b><select name="htype2"><option value="">고르기</option><option>원룸</option><option>투룸</option><option>쓰리룸</option><option>주인세대</option></select></label>
+          <label class="f" data-cat="house" data-show-house="sale"><b>유형</b><select name="htype"><option>다가구</option><option>단독</option><option>다중주택</option><option>상가주택</option></select></label>
+          <label class="f" data-cat="house" data-show-house="jeonse monthly"><b>유형</b><select name="htype2"><option>원룸</option><option>투룸</option><option>쓰리룸</option><option>주인세대</option></select></label>
           <label class="f" data-cat="shop"><b>용도 · 추천 업종</b><input name="use" placeholder="제1종 근린생활시설 · 카페 가능"></label>
           <label class="f" data-nothouse-sale><b>전용면적<em>*</em></b><span class="unit"><input name="area" inputmode="decimal" placeholder="84.9"><span>㎡</span></span><small data-py="area"></small></label>
           <label class="f" data-nothouse-sale><b id="area2L">공급면적</b><span class="unit"><input name="area2" inputmode="decimal" placeholder="112.4"><span>㎡</span></span></label>
@@ -163,10 +167,10 @@ dialog ol li{margin:4px 0}
           <label class="f" data-cat="house" data-show-house="sale"><b>가구 수</b><span class="unit"><input name="units" inputmode="numeric" placeholder="12"><span>가구</span></span></label>
           <label class="f" data-cat="house" data-show-house="sale"><b>월 임대수입 합계</b><span class="unit"><input name="income" inputmode="numeric" placeholder="520"><span>만원</span></span></label>
           <label class="f" data-cat="house" data-show-house="sale"><b>보증금 합계</b><span class="unit"><input name="depTotal" inputmode="numeric" placeholder="18000"><span>만원</span></span></label>
-          <label class="f"><b>방향</b><select name="dir"><option value="">고르기</option><option>남향</option><option>남동향</option><option>남서향</option><option>동향</option><option>서향</option><option>북향</option><option>북동향</option><option>북서향</option></select></label>
-          <label class="f"><b>방향 기준</b><select name="dirBase"><option value="">고르기</option><option>거실</option><option>안방</option><option>주출입구</option></select></label>
-          <label class="f"><b>주차</b><input name="parking" placeholder="세대당 1.2대 / 6대"></label>
-          <label class="f"><b>엘리베이터</b><select name="elev"><option value="">고르기</option><option>있음</option><option>없음</option></select></label>
+          <label class="f"><b>방향</b><select name="dir"><option>남향</option><option>남동향</option><option>남서향</option><option>동향</option><option>서향</option><option>북향</option><option>북동향</option><option>북서향</option></select></label>
+          <label class="f"><b>방향 기준</b><select name="dirBase"><option>거실</option><option>안방</option><option>주출입구</option></select></label>
+          <label class="f"><b>주차</b><input name="parking" placeholder="예: 2대, 지하 주차장"></label>
+          <label class="f"><b>엘리베이터</b><select name="elev"><option>있음</option><option>없음</option></select></label>
           <label class="f"><b>사용승인일</b><input name="approved" placeholder="2010.07"></label>
           <label class="f"><b>입주 가능일</b><input name="moveIn" placeholder="즉시 / 2027.03 협의"></label>
         </div>
@@ -176,10 +180,11 @@ dialog ol li{margin:4px 0}
       <fieldset><legend>5. 사진 <small>첫 사진이 대표 사진이에요 · 최대 12장</small></legend>
         <input type="file" id="fileI" accept="image/*" multiple hidden>
         <div class="phs" id="phs"></div>
+        <p class="geo" id="phHint"></p>
       </fieldset>
 
       <fieldset><legend>6. 매물 설명</legend>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="b sm" type="button" id="tplB">기본 양식 넣기</button><a class="b sm" href="writer.html" target="_blank" rel="noopener">글 작성기로 다듬기</a></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><button class="b sm" type="button" id="tplB">기본 양식 넣기</button><select id="myT" aria-label="내 양식" style="width:auto;min-height:34px;padding:5px 10px;font-size:13px;border-radius:999px"></select><button class="b sm" type="button" id="myTs">지금 설명을 내 양식으로 저장</button><button class="b sm warn" type="button" id="myTd" hidden>이 양식 지우기</button><a class="b sm" href="writer.html" target="_blank" rel="noopener">글 작성기로 다듬기</a></div>
         <textarea name="desc" placeholder="'기본 양식 넣기'를 누르면 항목별로 채우기 쉬운 틀이 들어가요."></textarea>
       </fieldset>
 
@@ -289,7 +294,7 @@ $("#resetB").onclick = async () => { if (!confirm("이 기기에서 고친 내�
 
 /* ---------- 양식 ---------- */
 const F = $("#F"), fv = n => F.elements[n];
-let fCat = "apt", fDeal = "sale", pmap = null, pmark = null, pos = null;
+let fCat = "apt", fDeal = "sale", pmap = null, pmark = null, pos = null, autoApt = false;
 function seg(id, v) { document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); }
 function applyVis() {
   seg("catS", fCat); seg("dealS", fDeal);
@@ -299,9 +304,9 @@ function applyVis() {
   F.querySelectorAll("[data-nothouse-sale]").forEach(e => e.hidden = fCat === "house" && fDeal === "sale");
   $("#aptOwn").hidden = !(fCat === "apt" && fv("aptPick").value === "__own");
   $("#area2L").textContent = fCat === "apt" ? "공급면적" : "계약면적";
-  checkReq();
+  drawMyT(); checkReq();
 }
-$("#catS").onclick = e => { const b = e.target.closest("button"); if (b) { fCat = b.dataset.v; applyVis(); } };
+$("#catS").onclick = e => { const b = e.target.closest("button"); if (b) { fCat = b.dataset.v; if (!edit) { fv("dirBase").value = fCat === "shop" ? "주출입구" : "거실"; if (autoApt && fCat !== "apt") { for (const k of ["addr", "dong", "approved"]) fv(k).value = ""; pos = null; autoApt = false; initPMap(); } } applyVis(); fillFrom(); } };
 $("#dealS").onclick = e => { const b = e.target.closest("button"); if (b) { fDeal = b.dataset.v; applyVis(); } };
 F.addEventListener("input", e => {
   const n = e.target.name;
@@ -312,7 +317,7 @@ F.addEventListener("input", e => {
 });
 fv("aptPick").addEventListener("change", () => {
   const v = fv("aptPick").value, c = cx.find(x => x.apt === v);
-  if (c) { fv("addr").value = `대전광역시 서구 ${c.umd} ${c.jibun}`; fv("gu").value = "서구"; fv("dong").value = c.umd; if (!fv("approved").value && c.built) fv("approved").value = String(c.built); findAddr(); }
+  if (c) { autoApt = true; fv("addr").value = `대전광역시 서구 ${c.umd} ${c.jibun}`; fv("gu").value = "서구"; fv("dong").value = c.umd; if (!fv("approved").value && c.built) fv("approved").value = String(c.built); findAddr(); }
   applyVis();
 });
 function checkReq() {
@@ -329,21 +334,41 @@ function checkReq() {
 const NUMS = ["price", "deposit", "rent", "mgmt", "premium", "area", "area2", "land", "gfa", "floor", "floors", "rooms", "baths", "units", "income", "depTotal"];
 const TXT = ["title", "apt", "bldg", "addr", "gu", "dong", "use", "dir", "dirBase", "parking", "elev", "approved", "moveIn", "desc"];
 function openForm(l, cat) {
-  edit = l ? l.id : null;
+  edit = l ? l.id : null; autoApt = false;
   F.reset(); $("#fMsg").textContent = ""; F.querySelectorAll("[data-won],[data-py]").forEach(e => e.textContent = "");
   fCat = l?.cat || cat || "apt"; fDeal = l?.deal || "sale";
-  fv("aptPick").innerHTML = `<option value="">단지 고르기</option>` + cx.map(c => `<option>${esc(c.apt)}</option>`).join("") + `<option value="__own">목록에 없음 (직접 입력)</option>`;
+  fv("aptPick").innerHTML = cx.map(c => `<option>${esc(c.apt)}</option>`).join("") + `<option value="__own">목록에 없음 (직접 입력)</option>`;
   if (l) {
     for (const k of [...NUMS, ...TXT]) if (fv(k) && l[k] != null) fv(k).value = l[k];
     if (l.cat === "apt") fv("aptPick").value = cx.some(c => c.apt === l.apt) ? l.apt : "__own";
     if (l.cat === "house") { if (l.deal === "sale") fv("htype").value = l.htype || ""; else fv("htype2").value = l.htype || ""; }
     pos = l.lat ? [+l.lat, +l.lng] : null;
-  } else pos = null;
-  photos = [...(l?.photos || [])];
+  } else { pos = null; fv("dirBase").value = fCat === "shop" ? "주출입구" : "거실"; if (fCat === "apt" && cx.length) setTimeout(() => fv("aptPick").dispatchEvent(new Event("change")), 0); }
+  photos = [...(l?.photos || [])]; pick = -1;
+  $("#loadBar").hidden = !!l || !work.items.length; fillFrom(); suggest();
   $("#fTitle").textContent = l ? "매물 고치기" : "새 매물";
   $("#listCard").hidden = true; $("#formCard").hidden = false; scrollTo(0, 0);
   applyVis(); drawPhotos(); initPMap();
   F.querySelectorAll("input[name=price],input[name=deposit]").forEach(i => i.dispatchEvent(new Event("input", { bubbles: true })));
+}
+function fillFrom() {
+  const its = [...work.items].sort((a, b) => (b.cat === fCat) - (a.cat === fCat));
+  $("#fromL").innerHTML = `<option value="">— 가져오지 않음 —</option>` + its.map(l => `<option value="${esc(l.id)}">[${CAT[l.cat]} ${DEAL[l.deal]}] ${esc(l.title || "(제목 없음)")}</option>`).join("");
+}
+$("#fromL").onchange = () => {
+  const src = work.items.find(x => x.id === $("#fromL").value); if (!src) return;
+  const keep = edit; openForm({ ...clone(src), photos: [] }); edit = keep;
+  $("#fTitle").textContent = "새 매물"; $("#loadBar").hidden = false; fillFrom(); $("#fromL").value = src.id;
+  $("#fMsg").textContent = `'${src.title}' 내용을 가져왔어요. 사진은 새로 올려 주세요.`;
+};
+// 칸마다 전에 적었던 값을 추천해요 (칸을 누르면 목록이 떠요)
+function suggest() {
+  for (const k of ["title", "bldg", "dong", "use", "parking", "approved", "moveIn", "apt"]) {
+    const el = fv(k); if (!el) continue;
+    const vals = [...new Set(work.items.map(l => l[k]).filter(v => v != null && String(v).trim()))].slice(0, 30);
+    let dl = document.getElementById("dl-" + k); if (!dl) { dl = document.createElement("datalist"); dl.id = "dl-" + k; document.body.append(dl); el.setAttribute("list", dl.id); }
+    dl.innerHTML = vals.map(v => `<option value="${esc(v)}">`).join("");
+  }
 }
 function closeForm() { $("#formCard").hidden = true; $("#listCard").hidden = false; history.replaceState(null, "", "manage.html"); renderList(); scrollTo(0, 0); }
 $("#cancelB").onclick = $("#cancelTop").onclick = closeForm;
@@ -390,19 +415,55 @@ const TPL = {
   houseSale: "■ 건물 개요 (구조, 가구 구성)\n- 원룸 개 / 투룸 개 / 주인세대 \n\n■ 임대 현황 (공실, 보증금·월세 합계)\n- \n\n■ 건물 상태 (수리 이력, 누수, 옥상 방수, 주차)\n- \n\n■ 주변 (학교, 직장, 교통)\n- ",
   houseRent: "■ 방 특징 (구조, 채광, 옵션)\n- 옵션: 에어컨 / 냉장고 / 세탁기 \n\n■ 건물 (주차, 엘리베이터, 관리)\n- \n\n■ 주변 (학교, 직장, 교통)\n- \n\n■ 입주·계약 조건\n- ",
 };
+/* 내 양식: 종류(아파트·상가·다가구)마다 따로 저장, 이 컴퓨터에 보관 */
+const myTpl = () => { try { return JSON.parse(localStorage.getItem("dh-tpl") || "[]"); } catch { return []; } };
+const setMyTpl = a => localStorage.setItem("dh-tpl", JSON.stringify(a));
+function drawMyT() {
+  const a = myTpl().map((t, i) => ({ ...t, i })).filter(t => t.cat === fCat);
+  $("#myT").innerHTML = `<option value="">내 ${CAT[fCat]} 양식 (${a.length}개)</option>` + a.map(t => `<option value="${t.i}">${esc(t.name)}</option>`).join("");
+  $("#myTd").hidden = true;
+}
+$("#myT").onchange = () => {
+  const v = $("#myT").value; $("#myTd").hidden = v === ""; if (v === "") return;
+  const t = myTpl()[+v], d = fv("desc");
+  if (d.value.trim() && !confirm(`지금 쓴 설명을 '${t.name}' 양식으로 바꿀까요?\n(취소를 누르면 지금 설명 뒤에 붙여요)`)) d.value = d.value.trim() + "\n\n" + t.text; else d.value = t.text;
+};
+$("#myTs").onclick = () => {
+  const text = fv("desc").value.trim(); if (!text) { $("#fMsg").textContent = "설명 칸에 양식으로 쓸 내용을 먼저 적어 주세요."; return; }
+  const name = prompt(`${CAT[fCat]} 양식 이름을 정해 주세요`, `내 ${CAT[fCat]} 양식 ${myTpl().filter(t => t.cat === fCat).length + 1}`); if (!name) return;
+  const a = myTpl(), j = a.findIndex(t => t.cat === fCat && t.name === name.trim());
+  if (j >= 0) { if (!confirm("같은 이름의 양식이 있어요. 덮어쓸까요?")) return; a[j].text = text; } else a.push({ cat: fCat, name: name.trim(), text });
+  setMyTpl(a); drawMyT(); $("#fMsg").textContent = `'${name.trim()}' 양식을 저장했어요. 다음부터 '내 ${CAT[fCat]} 양식'에서 고르면 바로 들어가요.`;
+};
+$("#myTd").onclick = () => { const v = $("#myT").value; if (v === "") return; const a = myTpl(); if (!confirm(`'${a[+v].name}' 양식을 지울까요?`)) return; a.splice(+v, 1); setMyTpl(a); drawMyT(); };
 $("#tplB").onclick = () => { const t = fCat === "house" ? (fDeal === "sale" ? TPL.houseSale : TPL.houseRent) : TPL[fCat]; const d = fv("desc"); if (d.value.trim() && !confirm("지금 쓴 설명 뒤에 양식을 붙일까요?")) return; d.value = (d.value.trim() ? d.value.trim() + "\n\n" : "") + t; d.focus(); };
 
 /* ---------- 사진 ---------- */
+let pick = -1;
 function drawPhotos() {
-  $("#phs").innerHTML = photos.map((p, i) => `<div class="pc" style="background-image:url('${esc(p)}')">${i === 0 ? `<span class="rep">대표</span>` : ""}<div class="ct"><span>${i ? `<button type="button" data-mv="${i}" aria-label="앞으로">◀</button>` : ""}</span><button type="button" data-del="${i}">지우기</button></div></div>`).join("")
+  $("#phs").classList.toggle("moving", pick >= 0);
+  $("#phs").innerHTML = photos.map((p, i) => `<div class="pc${i === pick ? " pick" : ""}" draggable="true" data-i="${i}" tabindex="0" role="button" aria-label="사진 ${i + 1}${i === 0 ? " (대표)" : ""}. 누르고 옮길 자리를 누르세요" style="background-image:url('${esc(p)}')">${i === 0 ? `<span class="rep">대표</span>` : ""}<div class="ct"><span style="color:#fff;font-size:11px;padding:3px 4px">${i + 1}</span><button type="button" data-del="${i}">지우기</button></div></div>`).join("")
     + (photos.length < 12 ? `<label class="drop" id="drop" tabindex="0">＋ 사진 추가<br><small>여러 장 한 번에 · 끌어다 놓아도 돼요</small></label>` : "");
+  $("#phHint").textContent = pick >= 0 ? `${pick + 1}번 사진을 골랐어요. 놓고 싶은 자리의 사진을 누르세요. (같은 사진을 다시 누르면 취소)` : photos.length > 1 ? "사진을 누른 다음 원하는 자리의 사진을 누르면 그 자리로 옮겨져요. 컴퓨터에서는 끌어다 놓아도 돼요. 1번이 대표 사진이에요." : "";
   const d = $("#drop"); if (!d) return;
   d.onclick = () => $("#fileI").click();
   d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#fileI").click(); } };
-  d.ondragover = e => { e.preventDefault(); d.classList.add("on"); }; d.ondragleave = () => d.classList.remove("on");
-  d.ondrop = e => { e.preventDefault(); d.classList.remove("on"); addFiles(e.dataTransfer.files); };
+  d.ondragover = e => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); d.classList.add("on"); } }; d.ondragleave = () => d.classList.remove("on");
+  d.ondrop = e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); d.classList.remove("on"); addFiles(e.dataTransfer.files); };
 }
-$("#phs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.del) photos.splice(+b.dataset.del, 1); if (b.dataset.mv) { const i = +b.dataset.mv; [photos[i - 1], photos[i]] = [photos[i], photos[i - 1]]; } drawPhotos(); });
+const movePhoto = (from, to) => { if (from === to || from < 0) return; const [x] = photos.splice(from, 1); photos.splice(to, 0, x); };
+$("#phs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-del]"); if (b) { photos.splice(+b.dataset.del, 1); pick = -1; drawPhotos(); return; }
+  const c = e.target.closest(".pc"); if (!c) return; const i = +c.dataset.i;
+  if (pick < 0) pick = i; else { movePhoto(pick, i); pick = -1; }
+  drawPhotos();
+});
+$("#phs").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".pc")) { e.preventDefault(); e.target.click(); } });
+let dragI = -1;
+$("#phs").addEventListener("dragstart", e => { const c = e.target.closest(".pc"); if (!c) return; dragI = +c.dataset.i; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", c.dataset.i); });
+$("#phs").addEventListener("dragover", e => { const c = e.target.closest(".pc"); if (!c || dragI < 0) return; e.preventDefault(); document.querySelectorAll(".pc.tgt").forEach(x => x.classList.remove("tgt")); c.classList.add("tgt"); });
+$("#phs").addEventListener("drop", e => { const c = e.target.closest(".pc"); if (!c || dragI < 0) return; e.preventDefault(); movePhoto(dragI, +c.dataset.i); dragI = -1; pick = -1; drawPhotos(); });
+$("#phs").addEventListener("dragend", () => { dragI = -1; document.querySelectorAll(".pc.tgt").forEach(x => x.classList.remove("tgt")); });
 $("#fileI").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 async function shrink(file) {
   const bmp = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => null);
@@ -461,7 +522,7 @@ async function findAddr() {
 $("#geoB").onclick = findAddr;
 fv("addr").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); findAddr(); } });
 // 주소를 고치면 '지도에서 찾기'를 안 눌러도 네이버 지도 위치를 저절로 다시 찾아요.
-fv("addr").addEventListener("change", () => { if (!fv("gu").value) { const g = L.guOf({ addr: fv("addr").value }); if (g) fv("gu").value = g; } pos = null; if (fv("addr").value.trim()) findAddr(); });
+fv("addr").addEventListener("change", () => { autoApt = false; if (!fv("gu").value) { const g = L.guOf({ addr: fv("addr").value }); if (g) fv("gu").value = g; } pos = null; if (fv("addr").value.trim()) findAddr(); });
 
 /* ---------- 설정 ---------- */
 $("#setB").onclick = () => {
