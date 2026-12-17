@@ -184,6 +184,9 @@ h3{font:500 22px/1.3 "Noto Serif KR",serif;margin:72px 0 0}
 .steps li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:20px;padding:22px 0;border-top:1px solid var(--line)}
 .steps b{font:500 20px "Noto Serif KR",serif;color:var(--stone)}
 form.ask{display:grid;gap:22px;max-width:560px}
+.ktab{display:flex;gap:6px;flex-wrap:wrap}.ktab button{font:inherit;font-size:14px;color:var(--soft);background:#fff;border:1px solid #1c1b1926;border-radius:999px;padding:8px 18px;min-height:40px;cursor:pointer}
+.ktab button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+form.ask .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 label{font-size:13px;color:var(--soft);display:grid;gap:6px}
 input,select,textarea{font:inherit;font-size:16px;font-weight:300;padding:12px 0;border:0;border-bottom:1px solid #ffffff44;background:none;color:var(--ink);min-height:44px}
 select option{background:#141416}
@@ -380,7 +383,7 @@ footer .brand,footer b{color:#f3f0ea}
 .wcard span:not(.eyebrow){color:var(--soft);font-size:14px;max-width:680px}
 .wcard em{font-style:normal;color:var(--stone);font-size:14px;margin-top:4px}
 </style>
-<link rel="stylesheet" href="listings.css">
+<link rel="stylesheet" href="listings.css?v=1217d">
 </head>
 <body data-view="home">
 <button id="mus" aria-pressed="false" aria-label="배경음악"><i aria-hidden="true"><b></b><b></b><b></b></i><span>음악 켜기</span></button>
@@ -759,16 +762,20 @@ footer .brand,footer b{color:#f3f0ea}
   <section>
     <div class="w split">
       <div>
-        <h2>관심 단지와<br>연락처를 남겨주세요</h2>
+        <h2>원하시는 집과<br>연락처를 남겨주세요</h2>
         <p class="hint">남겨주신 내용은 바로 DH에게 전달돼요. 확인하는 대로 연락드릴게요.</p>
       </div>
       <form class="ask" id="askForm">
-        <label>상담 종류<select id="kind"><option>집을 사고 싶어요 (매수)</option><option>집을 팔고 싶어요 (매도·내놓기)</option><option>전세·월세를 구해요</option><option>전세·월세를 내놓아요</option><option>상가를 구해요</option><option>상가를 내놓아요 (매도·임대)</option><option>다가구를 사고 싶어요</option><option>다가구를 팔거나 세를 놓고 싶어요</option><option>시세·세금이 궁금해요</option></select></label>
+        <div class="ktab" role="group" aria-label="상담 분야"><button type="button" data-c="apt" aria-pressed="true">아파트</button><button type="button" data-c="shop" aria-pressed="false">상가</button><button type="button" data-c="house" aria-pressed="false">다가구</button></div>
+        <label>상담 종류<select id="kind"></select></label>
         <label>이름<input id="nm" required autocomplete="name"></label>
         <label>연락처<input id="ph" type="tel" required autocomplete="tel" placeholder="010-0000-0000"></label>
-        <label>관심 단지<select id="apt"><option>아직 정하지 않음</option></select></label>
-        <label>희망 평형<select id="sz"><option>상관없음</option><option>59㎡대 (24평형)</option><option>74~79㎡대 (30평형)</option><option>84㎡대 (34평형)</option><option>99㎡ 이상 (40평형 이상)</option></select></label>
-        <label>예산·희망 가격 (만원)<input id="bd" inputmode="numeric" placeholder="예: 50000"></label>
+        <label data-f="apt">관심 단지<select id="apt"><option>아직 정하지 않음</option></select></label>
+        <label data-f="sz">희망 평형<select id="sz"><option>상관없음</option><option>59㎡대 (24평형)</option><option>74~79㎡대 (30평형)</option><option>84㎡대 (34평형)</option><option>99㎡ 이상 (40평형 이상)</option></select></label>
+        <label data-f="biz">희망 업종<input id="biz" placeholder="예: 카페, 사무실, 학원"></label>
+        <label data-f="bd"><span id="bdL">예산·희망 가격 (만원)</span><input id="bd" inputmode="numeric" placeholder="예: 50000"></label>
+        <div class="two" data-f="rent"><label>최대 보증금 (만원)<input id="dep" inputmode="numeric" placeholder="예: 2000"></label><label>최대 월세 (만원)<input id="rentM" inputmode="numeric" placeholder="예: 80"><small style="font-size:11px;color:var(--soft)">전세면 비워 두세요</small></label></div>
+        <label data-f="pet">반려동물<select id="pet"><option>없어요</option><option>반려견 있어요</option><option>반려묘 있어요</option><option>다른 반려동물 있어요</option></select></label>
         <label>문의 내용<textarea id="msg" rows="3" placeholder="예: 84㎡ 매매 시세가 궁금해요"></textarea></label>
         <label class="agree" style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--soft);line-height:1.6"><input id="agree" type="checkbox" required style="width:auto;min-height:0;margin-top:4px;accent-color:#8a7046"><span>개인정보 수집·이용에 동의해요. (항목: 이름·연락처·문의 내용 / 목적: 상담 연락 / 보관: 상담 끝난 뒤 1년 후 파기) 동의하지 않으면 상담 신청을 할 수 없어요.</span></label>
         <input type="checkbox" id="botcheck" tabindex="-1" autocomplete="off" style="display:none">
@@ -816,17 +823,51 @@ $("#burger").onclick = () => side.classList.toggle("open");
 addEventListener("scroll", () => document.body.classList.toggle("scrolled", scrollY > innerHeight * .6), { passive: true });
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const v = $("#vid"); v.removeAttribute("autoplay"); v.pause(); }
 
+/* 상담 양식: 아파트·상가·다가구에 따라 필요한 칸만 보여요 */
+const KINDS = { apt: ["집을 사고 싶어요 (매수)", "집을 팔고 싶어요 (매도·내놓기)", "전세·월세를 구해요", "전세·월세를 내놓아요", "시세·세금이 궁금해요"], shop: ["상가를 구해요", "상가를 내놓아요 (매도·임대)"], house: ["전세·월세를 구해요"] };
+window.dhAskCat = "apt";
+function askVis() {
+  const c = window.dhAskCat, k = $("#kind").value, rent = k === "전세·월세를 구해요", info = /시세/.test(k);
+  const show = (f, on) => { document.querySelector(`#askForm [data-f=${f}]`).hidden = !on; };
+  show("apt", c === "apt"); show("sz", c === "apt" && !info); show("biz", c === "shop" && /구해요/.test(k));
+  show("rent", rent); show("pet", rent); show("bd", !rent && !info);
+  $("#bdL").textContent = /팔|내놓/.test(k) ? "희망 가격 (만원)" : "예산 (만원)";
+  $("#msg").placeholder = c === "house" ? "예: 직장이 둔산동이라 가까운 투룸을 찾아요" : c === "shop" ? "예: 1층 20평 정도 카페 자리 찾아요" : "예: 84㎡ 매매 시세가 궁금해요";
+}
+function setCat(c, kind) {
+  window.dhAskCat = c;
+  document.querySelectorAll(".ktab button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === c));
+  const list = [...KINDS[c]]; if (kind && !list.includes(kind)) list.push(kind);
+  $("#kind").innerHTML = list.map(t => `<option>${esc(t)}</option>`).join(""); $("#kind").value = kind || list[0];
+  askVis();
+}
+$("#kind").addEventListener("change", askVis);
+document.querySelector(".ktab").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setCat(b.dataset.c); });
+window.dhAsk = ({ cat = "apt", kind, msg, apt }) => {
+  setCat(cat, kind); if (msg != null) $("#msg").value = msg;
+  if (apt) { window.dhPendingApt = apt; if ([...$("#apt").options].some(o => o.text === apt)) $("#apt").value = apt; }
+  if (location.hash !== "#contact") location.hash = "contact";
+};
+setCat("apt");
 $("#askForm").addEventListener("submit", async e => {
   e.preventDefault();
   const d = $("#done"), b = $("#askBtn"); d.hidden = false;
   if ($("#botcheck").checked) return;
   if (!$("#agree").checked) { d.textContent = "개인정보 수집·이용에 동의해 주세요."; return; }
   const msg = $("#msg").value, no = (msg.match(/매물번호 ([A-Z]-\d{4})/) || [])[1] || "";
-  const f = { "상담 종류": $("#kind").value, "이름": $("#nm").value.trim(), "연락처": $("#ph").value.trim(), "관심 단지": $("#apt").value, "희망 평형": $("#sz").value, "예산(만원)": $("#bd").value, "매물번호": no, "문의 내용": msg, "보낸 시각": new Date().toLocaleString("ko-KR") };
+  const on = k => !document.querySelector(`#askForm [data-f=${k}]`).hidden;
+  const f = { "분야": { apt: "아파트", shop: "상가", house: "다가구" }[window.dhAskCat || "apt"], "상담 종류": $("#kind").value, "이름": $("#nm").value.trim(), "연락처": $("#ph").value.trim() };
+  if (on("apt")) f["관심 단지"] = $("#apt").value;
+  if (on("sz")) f["희망 평형"] = $("#sz").value;
+  if (on("biz")) f["희망 업종"] = $("#biz").value;
+  if (on("bd")) f[$("#bdL").textContent] = $("#bd").value;
+  if (on("rent")) { f["최대 보증금(만원)"] = $("#dep").value; f["최대 월세(만원)"] = $("#rentM").value || "전세"; }
+  if (on("pet")) f["반려동물"] = $("#pet").value;
+  Object.assign(f, { "매물번호": no, "문의 내용": msg, "보낸 시각": new Date().toLocaleString("ko-KR") });
   b.disabled = true; d.textContent = "보내는 중…";
   const r = window.DHL ? await window.DHL.sendAsk(f) : { ok: false, why: "nokey" };
   b.disabled = false;
-  if (r.ok) { d.textContent = "상담 신청이 접수됐어요. 확인하는 대로 연락드릴게요."; e.target.reset(); }
+  if (r.ok) { d.textContent = "상담 신청이 접수됐어요. 확인하는 대로 연락드릴게요."; const c = window.dhAskCat; e.target.reset(); setCat(c); }
   else if (r.why === "nokey") d.textContent = "아직 상담 접수 준비 중이에요. 잠시 뒤에 다시 시도해 주세요.";
   else d.textContent = "보내지 못했어요. 잠시 뒤 다시 시도해 주세요.";
 });
@@ -924,7 +965,8 @@ fetch("data/trades.json").then(r => r.json()).then(D => {
   $("#tick").innerHTML = one + one;
   $("#names").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
   $("#apt").innerHTML += names.map(n => `<option>${esc(n)}</option>`).join("");
-  try { const a = sessionStorage.getItem("askApt"); if (a) { $("#apt").value = a; sessionStorage.removeItem("askApt"); } } catch {}
+  try { const a = sessionStorage.getItem("askApt"); if (a) { window.dhAsk ? window.dhAsk({ cat: "apt", apt: a }) : ($("#apt").value = a); sessionStorage.removeItem("askApt"); } } catch {}
+  if (window.dhPendingApt && [...$("#apt").options].some(o => o.text === window.dhPendingApt)) $("#apt").value = window.dhPendingApt;
   $("#search").addEventListener("submit", e => {
     e.preventDefault();
     const q = $("#q").value.trim().replace(/\s/g, "");
@@ -1264,8 +1306,8 @@ document.addEventListener("visibilitychange", () => { if (!started || !want) ret
   });
 
   /* ---------- 상담 연결 ---------- */
-  document.addEventListener("click", e => { const a = e.target.closest("[data-ask]"); if (!a) return; const s = q("#kind"); if (!s) return;
-    if (![...s.options].some(o => o.text === a.dataset.ask)) s.add(new Option(a.dataset.ask)); s.value = a.dataset.ask; });
+  document.addEventListener("click", e => { const a = e.target.closest("[data-ask]"); if (!a || !window.dhAsk) return;
+    const v = a.closest(".view"), cat = v && v.id === "v-shop" ? "shop" : v && v.id === "v-house" ? "house" : "apt"; window.dhAsk({ cat, kind: a.dataset.ask }); });
 })();
 </script>
 <style>
@@ -1367,6 +1409,6 @@ html.mo h2.bw.in .wd{opacity:1;filter:blur(0);transform:none}
   if (med) new MutationObserver(() => { if (med.classList.contains("grow") && !med.querySelector(".gline")) drawLine(med); }).observe(med, { childList: true });
 })();
 </script>
-<script src="listings.js" defer></script>
+<script src="listings.js?v=1217d" defer></script>
 </body>
 </html>

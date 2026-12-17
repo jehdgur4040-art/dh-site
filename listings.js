@@ -63,9 +63,10 @@ async function loadPublic() {
   try { const r = await fetch("data/listings.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) return await r.json(); } catch {}
   return { office: {}, items: [] };
 }
+function fillNos(d) { for (const l of d.items || []) if (!l.no) l.no = nextNo(d.items, l.cat); return d; }
 async function load() {
-  const pub = await loadPublic();
-  if (isAdmin()) { try { const w = await store.get("work"); if (w && w.items) return { data: w, preview: true, pub }; } catch {} }
+  const pub = fillNos(await loadPublic());
+  if (isAdmin()) { try { const w = await store.get("work"); if (w && w.items) return { data: fillNos(w), preview: true, pub }; } catch {} }
   return { data: pub, preview: false, pub };
 }
 // 같은 종류에 진짜 매물이 하나라도 있으면 예시 매물은 숨겨요.
@@ -195,9 +196,10 @@ function openDetail(l, office) {
 }
 function ask(l) {
   const kind = l.cat === "shop" ? "상가를 구해요" : l.cat === "house" ? (l.deal === "sale" ? "다가구를 사고 싶어요" : "전세·월세를 구해요") : l.deal === "sale" ? "집을 사고 싶어요 (매수)" : "전세·월세를 구해요";
-  const msg = `[매물번호 ${l.no || l.id}] ${l.title || ""} (${DEAL[l.deal]} ${priceText(l)}) 문의드려요.`;
+  const msg = `[매물번호 ${l.no || l.id}] ${l.title || ""} (${l.deal === "monthly" ? "월세 보증금" : DEAL[l.deal]} ${priceText(l)}) 문의드려요.`;
+  if (window.dhAsk) { window.dhAsk({ cat: l.cat, kind, msg, apt: l.apt, deal: l.deal }); return; }
   const k = document.querySelector("#kind");
-  if (!k) { try { sessionStorage.setItem("askListing", JSON.stringify({ kind, msg, apt: l.apt })); } catch {} location.href = "index.html#contact"; return; }
+  if (!k) { try { sessionStorage.setItem("askListing", JSON.stringify({ cat: l.cat, kind, msg, apt: l.apt, deal: l.deal })); } catch {} location.href = "index.html#contact"; return; }
   if (![...k.options].some(o => o.text === kind)) k.add(new Option(kind)); k.value = kind;
   const m = document.querySelector("#msg"); if (m) m.value = msg;
   const a = document.querySelector("#apt"); if (a && l.apt && [...a.options].some(o => o.text === l.apt)) a.value = l.apt;
@@ -351,21 +353,24 @@ async function boot() {
   const els = [...document.querySelectorAll(".lx[data-cat]")];
   if (!els.length) return;
   const ctx = await load();
+  notifyKey = Promise.resolve((ctx.pub.notify && ctx.pub.notify.web3forms) || "");
   const boards = els.map(el => new Board(el, ctx)); boardsAll.push(...boards);
   const id = new URLSearchParams(location.search).get("l");
   const l = id && (ctx.data.items || []).find(x => x.id === id);
   if (l) setTimeout(() => openDetail(l, ctx.data.office), 300);
   // 매물 상세에서 '상담하기'로 다른 페이지에서 넘어온 경우
-  try { const a = JSON.parse(sessionStorage.getItem("askListing") || "null"); if (a && document.querySelector("#kind")) { sessionStorage.removeItem("askListing"); const k = document.querySelector("#kind"); if (![...k.options].some(o => o.text === a.kind)) k.add(new Option(a.kind)); k.value = a.kind; const m = document.querySelector("#msg"); if (m) m.value = a.msg; } } catch {}
+  try { const a = JSON.parse(sessionStorage.getItem("askListing") || "null"); if (a && window.dhAsk) { sessionStorage.removeItem("askListing"); window.dhAsk(a); } else if (a && document.querySelector("#kind")) { sessionStorage.removeItem("askListing"); const k = document.querySelector("#kind"); if (![...k.options].some(o => o.text === a.kind)) k.add(new Option(a.kind)); k.value = a.kind; const m = document.querySelector("#msg"); if (m) m.value = a.msg; } } catch {}
   return boards;
 }
 
 /* 상담 신청 → Web3Forms(무료)로 동혁님 메일에 바로 알림. 키는 data/listings.json 의 notify.web3forms (공개돼도 되는 키) */
+let notifyKey = null; // 페이지를 열 때 미리 받아 둬서 '상담 신청하기'가 바로 보내지게
 async function sendAsk(fields, key) {
-  if (!key) { const d = await loadPublic(); key = d.notify && d.notify.web3forms; }
+  if (!key) key = await (notifyKey ||= loadPublic().then(d => (d.notify && d.notify.web3forms) || ""));
   if (!key) return { ok: false, why: "nokey" };
   try {
-    const r = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ access_key: key, subject: `[DH 상담] ${fields["상담 종류"] || ""} · ${fields["이름"] || ""}`, from_name: "DH 홈페이지", botcheck: false, ...fields }) });
+    const ac = new AbortController(); setTimeout(() => ac.abort(), 12000);
+    const r = await fetch("https://api.web3forms.com/submit", { signal: ac.signal, keepalive: true, method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ access_key: key, subject: `[DH 상담] ${fields["상담 종류"] || ""} · ${fields["이름"] || ""}`, from_name: "DH 홈페이지", botcheck: false, ...fields }) });
     const j = await r.json().catch(() => ({}));
     return { ok: !!j.success, why: j.message || r.status };
   } catch (e) { return { ok: false, why: e.message }; }
