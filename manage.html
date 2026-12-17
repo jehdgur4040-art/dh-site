@@ -374,6 +374,7 @@ function validate(l) {
 }
 F.addEventListener("submit", async e => {
   e.preventDefault();
+  if (!pos && fv("addr").value.trim()) { $("#fMsg").textContent = "주소 위치를 찾는 중…"; await findAddr(); $("#fMsg").textContent = ""; }
   const l = collect(), miss = validate(l);
   if (miss.length) { $("#fMsg").textContent = `${miss.join(", ")}을(를) 넣어 주세요.`; return; }
   const i = work.items.findIndex(x => x.id === l.id);
@@ -459,7 +460,8 @@ async function findAddr() {
 }
 $("#geoB").onclick = findAddr;
 fv("addr").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); findAddr(); } });
-fv("addr").addEventListener("change", () => { if (!fv("gu").value) { const g = L.guOf({ addr: fv("addr").value }); if (g) fv("gu").value = g; } });
+// 주소를 고치면 '지도에서 찾기'를 안 눌러도 네이버 지도 위치를 저절로 다시 찾아요.
+fv("addr").addEventListener("change", () => { if (!fv("gu").value) { const g = L.guOf({ addr: fv("addr").value }); if (g) fv("gu").value = g; } pos = null; if (fv("addr").value.trim()) findAddr(); });
 
 /* ---------- 설정 ---------- */
 $("#setB").onclick = () => {
