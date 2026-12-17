@@ -55,6 +55,7 @@
 /* 개략 지도 (네이버 지도를 못 불러올 때) */
 .sk{position:absolute;inset:0;background:linear-gradient(160deg,#efeae0,#e4ddcf)}
 .sk svg{width:100%;height:100%;display:block}
+.sk .cap button{font:inherit;font-size:12px;color:var(--ink);background:#fff;border:1px solid #1c1b1933;border-radius:999px;padding:4px 10px;margin-left:4px;cursor:pointer}
 .sk .cap{position:absolute;left:12px;bottom:10px;right:12px;font-size:12px;color:var(--soft)}
 .sk path{fill:#fff;stroke:#1c1b1926;stroke-width:1.5;cursor:pointer;transition:fill .2s}
 .sk path:hover,.sk path.on{fill:#f6efe0}

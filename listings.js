@@ -70,22 +70,28 @@ function visible(items, cat) {
 }
 
 /* ---------- 네이버 지도 ---------- */
-let NP = null; const failCbs = new Set();
+let NP = null; const failCbs = new Set(), boardsAll = [];
+// 네이버 지도 파일을 못 받으면(잠깐 끊김 등) 두 번 더 다시 받아요.
 function naverReady() {
   if (NP) return NP;
   NP = new Promise((res, rej) => {
     if (window.naver && naver.maps && naver.maps.Map) return res(naver.maps);
     if (location.protocol === "file:") return rej(new Error("파일로 열면 지도를 못 써요"));
-    const s = document.createElement("script");
-    s.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(NAVER_KEY_ID)}&submodules=geocoder`;
-    s.onload = () => { const ok = () => res(naver.maps); if (naver.maps.Service && naver.maps.Service.geocode) ok(); else { naver.maps.onJSContentLoaded = ok; setTimeout(ok, 4000); } };
-    s.onerror = () => rej(new Error("연결 오류"));
     window.navermap_authFailure = () => { const e = new Error("인증 오류"); rej(e); failCbs.forEach(f => f(e)); };
-    setTimeout(() => rej(new Error("시간 초과")), 15000);
-    document.head.append(s);
+    let tries = 0, done = false;
+    const timer = setTimeout(() => { if (!done) { done = true; rej(new Error("시간 초과")); } }, 25000);
+    const load = () => {
+      const s = document.createElement("script");
+      s.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(NAVER_KEY_ID)}&submodules=geocoder${tries ? "&r=" + Date.now() : ""}`;
+      s.onload = () => { const ok = () => { if (done) return; done = true; clearTimeout(timer); res(naver.maps); }; if (naver.maps.Service && naver.maps.Service.geocode) ok(); else { naver.maps.onJSContentLoaded = ok; setTimeout(ok, 4000); } };
+      s.onerror = () => { s.remove(); if (done) return; if (++tries <= 2) setTimeout(load, 1200 * tries); else { done = true; clearTimeout(timer); rej(new Error("연결 오류")); } };
+      document.head.append(s);
+    };
+    load();
   });
   return NP;
 }
+function retryMaps() { NP = null; boardsAll.forEach(b => { b.drawSketch = null; b.$(".lx-map").innerHTML = `<div class="msg">지도를 다시 불러오는 중…</div>`; b.initMap(); }); }
 function geoCache() { try { return JSON.parse(localStorage.getItem("geo") || "{}"); } catch { return {}; } }
 async function geocode(addr) {
   if (!addr) return null;
@@ -326,7 +332,8 @@ class Board {
       box.innerHTML = `<div class="sk"><svg viewBox="0 0 410 410" role="group" aria-label="대전 5개 구 매물 개수">${GU.map(g => { const n = its.filter(l => guOf(l) === g.n).length; return `<g data-g="${g.n}"><path d="${P[g.n]}" class="${this.gu === g.n ? "on" : ""}"><title>${g.n} 매물 ${n}건</title></path>
         <circle cx="${g.sx}" cy="${g.sy}" r="${n ? 27 : 21}" fill="${n ? "#1c1b19" : "#ffffff"}" stroke="${n ? "#c9b48a66" : "#1c1b1922"}" stroke-width="${n ? 5 : 1}" pointer-events="none"/>
         <text x="${g.sx}" y="${g.sy - 5}" font-size="10" fill="${n ? "#fff" : "#5f5a52"}">${g.n}</text><text x="${g.sx}" y="${g.sy + 13}" font-size="${n ? 17 : 13}" font-weight="600" fill="${n ? "#e2cf9f" : "#1c1b1966"}">${n}</text></g>`; }).join("")}</svg>
-        <p class="cap">개략도예요. 네이버 지도를 불러오지 못해 구별 개수만 보여드려요${why ? ` (${esc(why)})` : ""}. 구를 누르면 목록이 바뀌어요.</p></div>`;
+        <p class="cap">개략도예요. 네이버 지도를 불러오지 못해 구별 개수만 보여드려요${why ? ` (${esc(why)})` : ""}. 구를 누르면 목록이 바뀌어요. <button type="button" class="rt">네이버 지도 다시 불러오기</button></p></div>`;
+      box.querySelector(".rt").onclick = retryMaps;
       box.querySelectorAll("g[data-g]").forEach(g => g.addEventListener("click", () => this.setGu(this.gu === g.dataset.g ? "" : g.dataset.g)));
     };
     this.drawSketch();
@@ -337,7 +344,7 @@ async function boot() {
   const els = [...document.querySelectorAll(".lx[data-cat]")];
   if (!els.length) return;
   const ctx = await load();
-  const boards = els.map(el => new Board(el, ctx));
+  const boards = els.map(el => new Board(el, ctx)); boardsAll.push(...boards);
   const id = new URLSearchParams(location.search).get("l");
   const l = id && (ctx.data.items || []).find(x => x.id === id);
   if (l) setTimeout(() => openDetail(l, ctx.data.office), 300);
