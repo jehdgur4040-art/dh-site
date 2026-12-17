@@ -5,10 +5,49 @@
   "name": "",
   "person": "",
   "regNo": "",
-  "addr": "",
-  "tel": ""
+  "tel": "",
+  "addr": ""
  },
  "items": [
+  {
+   "id": "hmxrmtzvl",
+   "status": "open",
+   "date": "2026-12-17",
+   "cat": "house",
+   "deal": "monthly",
+   "deposit": 2000,
+   "rent": 80,
+   "mgmt": 5,
+   "area": 50,
+   "floor": 2,
+   "floors": 3,
+   "rooms": 2,
+   "baths": 1,
+   "title": "초저렴 깔끔 투룸",
+   "addr": "대전 서구 도안동 1282",
+   "gu": "서구",
+   "dong": "도안동",
+   "dir": "남향",
+   "dirBase": "거실",
+   "parking": "5",
+   "approved": "2016.07.23",
+   "moveIn": "즉시",
+   "desc": "도안동 LH가능 투룸\n1층 편의점\n아파트 생활권 인프라 최상 !",
+   "htype": "투룸",
+   "lat": 36.319346,
+   "lng": 127.343501,
+   "photos": [
+    "listings/hmxrmtzvl-mxrof81m0.jpg",
+    "listings/hmxrmtzvl-mxrof8x11.jpg",
+    "listings/hmxrmtzvl-mxrof9qr2.jpg",
+    "listings/hmxrmtzvl-mxrofaco3.jpg",
+    "listings/hmxrmtzvl-mxrofaxc4.jpg",
+    "listings/hmxrmtzvl-mxrofbh95.jpg",
+    "listings/hmxrmtzvl-mxrofc746.jpg"
+   ],
+   "edited": "2026-12-17",
+   "no": "H-0001"
+  },
   {
    "sample": true,
    "status": "open",
@@ -91,7 +130,7 @@
    "rent": 90,
    "mgmt": 28,
    "area": 84.97,
-   "area2": 114.0,
+   "area2": 114,
    "floor": 11,
    "floors": 29,
    "rooms": 3,
@@ -123,7 +162,7 @@
    "price": 52000,
    "mgmt": 23,
    "area": 84.8,
-   "area2": 111.0,
+   "area2": 111,
    "floor": 7,
    "floors": 25,
    "rooms": 3,
@@ -190,7 +229,7 @@
    "premium": 0,
    "mgmt": 15,
    "area": 92.5,
-   "area2": 132.0,
+   "area2": 132,
    "floor": 2,
    "floors": 6,
    "use": "제2종 근린생활시설 · 사무소",
@@ -221,7 +260,7 @@
    "lng": 127.4268,
    "price": 38000,
    "mgmt": 12,
-   "area": 33.0,
+   "area": 33,
    "area2": 52.8,
    "floor": 1,
    "floors": 5,
@@ -252,8 +291,8 @@
    "lng": 127.3505,
    "price": 95000,
    "htype": "다가구",
-   "land": 264.0,
-   "gfa": 495.0,
+   "land": 264,
+   "gfa": 495,
    "units": 12,
    "income": 520,
    "depTotal": 18000,
@@ -265,7 +304,7 @@
     "assets/house.jpg"
    ],
    "desc": "원룸 10개, 투룸 2개, 주인세대는 없어요.\n공실 1개(12월 기준).\n\n※ 화면 확인용 예시 매물입니다.",
-   "no": "H-0001"
+   "no": "H-0002"
   },
   {
    "sample": true,
@@ -298,7 +337,7 @@
     "assets/house.jpg"
    ],
    "desc": "※ 화면 확인용 예시 매물입니다.",
-   "no": "H-0002"
+   "no": "H-0003"
   },
   {
    "sample": true,
@@ -330,10 +369,11 @@
     "assets/blocks.jpg"
    ],
    "desc": "※ 화면 확인용 예시 매물입니다.",
-   "no": "H-0003"
+   "no": "H-0004"
   }
  ],
  "notify": {
-  "web3forms": ""
- }
+  "web3forms": "08576a05-c842-4bc0-87b2-3ba6bd875234"
+ },
+ "rev": 1797519040384
 }
