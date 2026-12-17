@@ -1249,5 +1249,104 @@ document.addEventListener("visibilitychange", () => { if (!started || !want) ret
     if (![...s.options].some(o => o.text === a.dataset.ask)) s.add(new Option(a.dataset.ask)); s.value = a.dataset.ask; });
 })();
 </script>
+<style>
+/* ===== MOTION (12/17) : 글자 흐릿→선명, 유리 카드, 금빛 시세선 ===== */
+/* 유리 질감 카드 */
+.tiles .t{left:18px;right:18px;bottom:18px;padding:20px 22px;border-radius:10px;background:linear-gradient(135deg,#ffffff2e,#ffffff0d 55%,#ffffff1a);border:1px solid #ffffff40;box-shadow:inset 0 1px 0 #ffffff66,inset 0 -1px 0 #ffffff14,0 18px 40px -18px #0009;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);transition:transform .6s cubic-bezier(.2,.7,.2,1),background .4s}
+.tiles a:hover .t{transform:translateY(-4px);background:linear-gradient(135deg,#ffffff3d,#ffffff14 55%,#ffffff24)}
+form.search{border:1px solid #ffffff4d;border-radius:999px;padding:0 10px 0 24px;background:linear-gradient(135deg,#ffffff26,#ffffff0a);box-shadow:inset 0 1px 0 #ffffff59,0 16px 40px -20px #000a;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+form.search:focus-within{border-color:#c9b48acc}
+form.search button{border-radius:999px;margin:6px 0;padding:0 18px;background:#ffffff1f;transition:background .3s}
+form.search button:hover{background:#c9b48a55}
+#v-apt .stat{position:relative;padding:22px 24px;margin-bottom:14px;border:1px solid #ffffffcc;border-radius:12px;background:linear-gradient(140deg,#ffffffd9,#fffdf8a6);box-shadow:inset 0 1px 0 #fff,0 1px 2px #1c1b190d,0 16px 40px -18px #8a704655;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#v-apt .split>div:last-child{position:relative}
+#v-apt .split>div:last-child::before{content:"";position:absolute;inset:8% -6% 20% 10%;z-index:-1;background:radial-gradient(closest-side,#c9b48a59,#0000);filter:blur(10px)}
+/* 금빛 시세선 */
+.chart{position:relative}
+.gline{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.gline path{fill:none;stroke:#b89a5e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 6px #c9b48aaa)}
+.gline circle{fill:#fff;stroke:#b89a5e;stroke-width:2}
+html.mo .gline path{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.8s cubic-bezier(.6,.1,.2,1) .5s}
+html.mo .gline.on path{stroke-dashoffset:0}
+html.mo .gline circle{opacity:0;transform:scale(.3);transform-box:fill-box;transform-origin:center;transition:opacity .4s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+html.mo .gline.on circle{opacity:1;transform:none}
+html.mo .chart i:not(.gap){transform:scaleY(0);transform-origin:bottom;transition:transform 1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--k,0)*55ms)}
+html.mo .chart.grow i{transform:none}
+html.mo .chart b{opacity:0;transition:opacity .6s;transition-delay:calc(.5s + var(--k,0)*55ms)}
+html.mo .chart.grow b{opacity:1}
+/* 제목 단어별 흐릿→선명 */
+html.mo h2.bw.rv{opacity:1;transform:none}
+html.mo h2.bw .wd{display:inline-block;opacity:0;filter:blur(12px);transform:translateY(.4em);transition:opacity .9s ease,filter 1s ease,transform 1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i)*75ms)}
+html.mo h2.bw.in .wd{opacity:1;filter:blur(0);transform:none}
+@media (max-width:600px){form.search{padding-left:18px}form.search input{font-size:15px}form.search button{padding:0 14px}}
+@media (prefers-reduced-motion:reduce){.tiles a:hover .t{transform:none}}
+</style>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce && "IntersectionObserver" in window) document.documentElement.classList.add("mo");
+  const mo = document.documentElement.classList.contains("mo");
+  // 1) 제목을 단어별로 나눠 흐릿→선명하게 (영상·확대 연출 제목과 숫자가 바뀌는 제목은 제외)
+  document.querySelectorAll("main .view h2:not([id])").forEach(h => {
+    if (!mo || h.closest(".hero,.zt,.pin")) return;
+    let i = 0;
+    [...h.childNodes].forEach(n => {
+      if (n.nodeType !== 3 || !n.textContent.trim()) return;
+      const f = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(w => {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { f.append(w); return; }
+        const sp = document.createElement("span"); sp.className = "wd"; sp.style.setProperty("--i", i++); sp.textContent = w; f.append(sp);
+      });
+      n.replaceWith(f);
+    });
+    h.classList.add("bw");
+    h.setAttribute("aria-label", h.textContent.replace(/\s+/g, " ").trim());
+  });
+  if (!("IntersectionObserver" in window)) return;
+  // 2) 숫자가 0부터 올라가며 나타남
+  const count = el => {
+    const t = el.textContent, m = t.match(/\d[\d,]*(\.\d+)?/);
+    if (!m || !mo) return;
+    const end = parseFloat(m[0].replace(/,/g, "")), dec = (m[1] || "").length - (m[1] ? 1 : 0), comma = m[0].includes(","), t0 = performance.now();
+    const fmt = v => { let s = v.toFixed(dec); if (comma) s = Number(s).toLocaleString("ko-KR", { minimumFractionDigits: dec, maximumFractionDigits: dec }); return t.slice(0, m.index) + s + t.slice(m.index + m[0].length); };
+    const step = now => { const p = Math.min(1, (now - t0) / 1400), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(end * e); if (p < 1) requestAnimationFrame(step); else el.textContent = t; };
+    requestAnimationFrame(step);
+  };
+  const cio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && /\d/.test(e.target.textContent)) { cio.unobserve(e.target); count(e.target); } }), { threshold: .6 });
+  ["#fCnt", "#fCx", "#f84", "#s84", "#sCnt"].forEach(s => { const el = document.querySelector(s); if (el) cio.observe(el); });
+  // 3) 막대가 아래에서 자라고, 84㎡ 중간가 위로 금빛 선이 그려짐
+  const drawLine = c => {
+    c.querySelector(".gline")?.remove();
+    const W = c.clientWidth, H = c.clientHeight; if (!W) return;
+    const segs = [[]];
+    [...c.children].forEach(d => { const i = d.querySelector("i"); if (!i || i.classList.contains("gap")) { if (segs.at(-1).length) segs.push([]); return; } segs.at(-1).push([d.offsetLeft + d.offsetWidth / 2, d.offsetTop + d.offsetHeight - i.offsetHeight]); });
+    const pts = segs.filter(s => s.length);
+    if (!pts.flat().length) return;
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "gline"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("aria-hidden", "true");
+    pts.forEach(s => {
+      const p = document.createElementNS(ns, "path");
+      p.setAttribute("d", s.map((q, k) => (k ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join(""));
+      svg.append(p);
+      s.forEach(q => { const o = document.createElementNS(ns, "circle"); o.setAttribute("cx", q[0]); o.setAttribute("cy", q[1]); o.setAttribute("r", 3.5); svg.append(o); });
+    });
+    c.append(svg);
+    svg.querySelectorAll("path").forEach(p => p.style.setProperty("--len", Math.ceil(p.getTotalLength()) + 1));
+    if (c.classList.contains("grow")) requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.add("on")));
+  };
+  const gio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const c = e.target; gio.unobserve(c);
+    [...c.children].forEach((d, k) => d.style.setProperty("--k", k));
+    c.classList.add("grow");
+    if (c.id === "medC") setTimeout(() => drawLine(c), 1050);
+  }), { threshold: .4 });
+  const med = document.getElementById("medC");
+  document.querySelectorAll(".chart").forEach(c => gio.observe(c));
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (med && med.classList.contains("grow")) { drawLine(med); med.querySelector(".gline")?.classList.add("on"); } }, 200); });
+  if (med) new MutationObserver(() => { if (med.classList.contains("grow") && !med.querySelector(".gline")) drawLine(med); }).observe(med, { childList: true });
+})();
+</script>
 </body>
 </html>
