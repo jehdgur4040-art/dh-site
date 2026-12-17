@@ -101,3 +101,7 @@
 }
 @media(max-width:480px){.lc{grid-template-columns:104px minmax(0,1fr)}.lc .ph{min-height:96px}.gub{width:70px;height:70px}.gub strong{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.lxd{animation:none}.lc,.gub{transition:none}}
+.no{font-size:11px;color:var(--soft);border:1px solid #1c1b1922;border-radius:6px;padding:1px 6px;letter-spacing:.02em}
+.lx-q{font:inherit;font-size:13px;border:1px solid #1c1b1926;border-radius:999px;padding:7px 14px;min-height:34px;background:#fff;width:200px;color:var(--ink)}
+.lx-q:focus{outline:2px solid #c9b48a;border-color:var(--stone)}
+@media(max-width:600px){.lx-q{width:100%}}

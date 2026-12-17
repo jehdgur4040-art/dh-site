@@ -760,7 +760,7 @@ footer .brand,footer b{color:#f3f0ea}
     <div class="w split">
       <div>
         <h2>관심 단지와<br>연락처를 남겨주세요</h2>
-        <p class="hint">지금은 화면만 만든 상태라 실제로 접수되지는 않아요. 접수 기능은 사이트를 인터넷에 올릴 때 붙입니다.</p>
+        <p class="hint">남겨주신 내용은 바로 DH에게 전달돼요. 확인하는 대로 연락드릴게요.</p>
       </div>
       <form class="ask" id="askForm">
         <label>상담 종류<select id="kind"><option>집을 사고 싶어요 (매수)</option><option>집을 팔고 싶어요 (매도·내놓기)</option><option>전세·월세를 구해요</option><option>전세·월세를 내놓아요</option><option>상가를 구해요</option><option>상가를 내놓아요 (매도·임대)</option><option>다가구를 사고 싶어요</option><option>다가구를 팔거나 세를 놓고 싶어요</option><option>시세·세금이 궁금해요</option></select></label>
@@ -770,8 +770,10 @@ footer .brand,footer b{color:#f3f0ea}
         <label>희망 평형<select id="sz"><option>상관없음</option><option>59㎡대 (24평형)</option><option>74~79㎡대 (30평형)</option><option>84㎡대 (34평형)</option><option>99㎡ 이상 (40평형 이상)</option></select></label>
         <label>예산·희망 가격 (만원)<input id="bd" inputmode="numeric" placeholder="예: 50000"></label>
         <label>문의 내용<textarea id="msg" rows="3" placeholder="예: 84㎡ 매매 시세가 궁금해요"></textarea></label>
-        <p><button class="btn fill" type="submit">상담 신청하기</button></p>
-        <p id="done" hidden>시험용 화면이라 저장되지 않았어요. 실제 접수 기능은 준비 중이에요.</p>
+        <label class="agree" style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--soft);line-height:1.6"><input id="agree" type="checkbox" required style="width:auto;min-height:0;margin-top:4px;accent-color:#8a7046"><span>개인정보 수집·이용에 동의해요. (항목: 이름·연락처·문의 내용 / 목적: 상담 연락 / 보관: 상담 끝난 뒤 1년 후 파기) 동의하지 않으면 상담 신청을 할 수 없어요.</span></label>
+        <input type="checkbox" id="botcheck" tabindex="-1" autocomplete="off" style="display:none">
+        <p><button class="btn fill" type="submit" id="askBtn">상담 신청하기</button></p>
+        <p id="done" hidden role="status"></p>
       </form>
     </div>
   </section>
@@ -814,7 +816,20 @@ $("#burger").onclick = () => side.classList.toggle("open");
 addEventListener("scroll", () => document.body.classList.toggle("scrolled", scrollY > innerHeight * .6), { passive: true });
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const v = $("#vid"); v.removeAttribute("autoplay"); v.pause(); }
 
-$("#askForm").addEventListener("submit", e => { e.preventDefault(); $("#done").hidden = false; });
+$("#askForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = $("#done"), b = $("#askBtn"); d.hidden = false;
+  if ($("#botcheck").checked) return;
+  if (!$("#agree").checked) { d.textContent = "개인정보 수집·이용에 동의해 주세요."; return; }
+  const msg = $("#msg").value, no = (msg.match(/매물번호 ([A-Z]-\d{4})/) || [])[1] || "";
+  const f = { "상담 종류": $("#kind").value, "이름": $("#nm").value.trim(), "연락처": $("#ph").value.trim(), "관심 단지": $("#apt").value, "희망 평형": $("#sz").value, "예산(만원)": $("#bd").value, "매물번호": no, "문의 내용": msg, "보낸 시각": new Date().toLocaleString("ko-KR") };
+  b.disabled = true; d.textContent = "보내는 중…";
+  const r = window.DHL ? await window.DHL.sendAsk(f) : { ok: false, why: "nokey" };
+  b.disabled = false;
+  if (r.ok) { d.textContent = "상담 신청이 접수됐어요. 확인하는 대로 연락드릴게요."; e.target.reset(); }
+  else if (r.why === "nokey") d.textContent = "아직 상담 접수 준비 중이에요. 잠시 뒤에 다시 시도해 주세요.";
+  else d.textContent = "보내지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+});
 
 fetch("data/trades.json").then(r => r.json()).then(D => {
   const T = D.trades;
